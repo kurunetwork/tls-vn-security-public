@@ -15,8 +15,8 @@ toàn bộ NIST/BSI. Đọc [phạm vi và kiểm chứng bản thử](docs/PROT
 
 Cài và mở Docker Desktop (Linux containers, Compose v2), mở terminal tại thư mục kho:
 
-Nếu đang dùng bản demo cục bộ được mở trong phiên này, chạy
-`powershell -ExecutionPolicy Bypass -File scripts/stop-preview.ps1` trước để nhường cổng 8501.
+Nếu cổng 8501 đang bị bản demo chạy trực tiếp bằng Python chiếm, chạy
+`powershell -ExecutionPolicy Bypass -File scripts/stop-preview.ps1` trước.
 
 ```powershell
 docker compose build migrate
@@ -29,8 +29,10 @@ docker compose up -d --no-build
 Bốn dịch vụ dùng chung một image; `up --build` dựng song song cả bốn và trên Docker Desktop
 29.8 từng lỗi `rpc error ... EOF` (03/12/2026), nên dựng một lần qua `migrate`.
 
-Không mở cổng 8000 hoặc 8501 ra Internet. Khi cần chia sẻ trong mạng nội bộ,
-đặt biến môi trường `API_TOKEN` trước khi chạy Compose để bảo vệ API.
+Không mở cổng 8000 hoặc 8501 ra Internet. `API_TOKEN` chỉ bảo vệ API (cổng 8000); giao diện
+(cổng 8501) tự gửi token nên ai mở được giao diện là dùng được API. Muốn chia sẻ trong mạng nội bộ,
+đặt `API_TOKEN` và đặt giao diện sau reverse proxy có đăng nhập. Image Docker dựng từ repo chứa
+PDF tiêu chuẩn: không đẩy image lên registry công khai.
 
 Mở **[giao diện](http://localhost:8501)** → bấm **Tạo một lượt demo** → đợi vài giây
 → chọn **Kết quả & báo cáo**, bấm **Làm mới dữ liệu**. Có thể tải JSON, CSV hoặc HTML;
@@ -66,7 +68,7 @@ và [kết quả kiểm chứng](docs/VALIDATION.md)).
 2. Thu thập TLS/HTTPS bằng scanner native Python/OpenSSL; mở rộng adapter zgrab2/httpx sau.
 3. Rule Engine có kết quả xác định, bằng chứng và nguồn quy tắc.
 4. Đánh giá rủi ro và đối chiếu baseline.
-5. Dashboard Streamlit 5 trang (`Tổng quan`, `Quét tên miền`, `Thống kê`, `Kết quả & báo cáo`, `Thuật ngữ`) qua REST API FastAPI.
+5. Dashboard Streamlit 6 trang (`Tổng quan`, `Quét tên miền`, `Thống kê`, `Kết quả & báo cáo`, `Thuật ngữ`, `Cập nhật`) qua REST API FastAPI.
 6. Báo cáo HTML/CSV/JSON kèm gợi ý cấu hình Nginx/Apache theo từng quy tắc (`reports/remediation.py`) và mẫu cấu hình tham khảo.
 
 Đề cương nêu 6.456 tên miền; lượt quét baseline có 6.599 bản ghi. Bản công khai không kèm dữ liệu theo từng tên miền; tự quét lại rồi nhập qua CLI `backend/import_legacy.py`.
@@ -89,7 +91,7 @@ Giao diện Streamlit, scanner native và Docker Compose đã có trong bản th
     heartbeat, truncated HMAC, raw public key, TLS_FALLBACK_SCSV; chỉ đọc gói trả lời đầu tiên
   - Không dùng sslyze vì giấy phép AGPL-3.0; 0-RTT (early data) và chế độ PSK nay đã được đo qua phép thử nối lại phiên TLS 1.3 trong `openssl_probe.py` (giữ `unknown` khi máy chủ không nối lại phiên hoặc không đọc được).
 - rules/: quy tắc và nguồn đối chiếu
-- dashboard/: giao diện Streamlit 5 trang (gồm `Thống kê` và `Thuật ngữ`)
+- dashboard/: giao diện Streamlit 6 trang (gồm `Thống kê`, `Thuật ngữ` và `Cập nhật`)
 - reports/: logic xuất báo cáo, gợi ý cấu hình theo từng quy tắc (`remediation.py`) và mẫu Nginx/Apache
 - tests/: kiểm thử dữ liệu, luật và tích hợp
 - data/: hướng dẫn dữ liệu
@@ -173,8 +175,8 @@ kiểm tra lưu trạng thái, không tạo kết quả quét. Quét lại tạo
 
 Xem hướng dẫn nhập `tls_dict.json`, `httpx.json`, `custom_dict.json` trong
 [PROTOTYPE.md](docs/PROTOTYPE.md). Dữ liệu được gắn baseline lịch sử, không coi là
-lượt quét live mới. Đề cương nêu 6.456 tên miền; dữ liệu thô `legacy/data/tls_dict.json`
-trong kho có 6.599 bản ghi và không được tự động nạp vào CSDL trong bản thử.
+lượt quét live mới. Đề cương nêu 6.456 tên miền; lượt quét baseline có 6.599 bản ghi. Bản công khai
+không kèm các tệp này; muốn nhập phải tự quét lại.
 
 ### Kiểm thử
 

@@ -280,8 +280,8 @@ BSI). Quy tắc khác mã vẫn tính riêng: còn bật SSL bị phạt ở c�
     quy mô lớn (ví dụ hàng nghìn tên miền) cần xin phép đơn vị vận hành và bổ sung cơ chế giới hạn tốc độ.
     Về công bố: cấu hình TLS là thông tin công khai, ai kết nối cũng thấy, nhưng em vẫn trình bày số liệu tổng
     hợp, chỉ nêu tên miền cụ thể khi minh họa phương pháp hoặc kiểm chứng (kèm thời điểm đo), không công bố danh
-    sách đầy đủ các tên miền có cấu hình yếu. Dữ liệu chi tiết nằm trong cơ sở dữ liệu nội bộ, kho mã để chế độ
-    riêng tư, chỉ cung cấp cho giảng viên hướng dẫn và hội đồng khi được yêu cầu.
+    sách đầy đủ các tên miền có cấu hình yếu. Dữ liệu chi tiết nằm trong cơ sở dữ liệu nội bộ, chỉ cung cấp cho giảng viên
+    hướng dẫn và hội đồng khi được yêu cầu; kho mã công khai không kèm dữ liệu theo từng tên miền.
 33. **Vì sao dùng hàng đợi PostgreSQL + khóa lạc quan thay vì Redis/Celery, và xử lý job treo thế nào?**
     Dùng bảng `scan_jobs` trong PostgreSQL giúp kiến trúc gọn hơn (không phải thêm Redis/RabbitMQ) và giữ lịch sử
     chuyển trạng thái (`scan_job_events`) trong cùng transaction. Trong `backend/worker.py`, `process_one()` giành

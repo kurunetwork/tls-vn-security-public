@@ -119,3 +119,9 @@ class PipelineTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def test_engine_csv_neutralises_formula_strings():
+    from engine.generate_report import _safe
+    assert _safe("=HYPERLINK(1)") == "'=HYPERLINK(1)" and _safe(" @x") == "' @x"
+    assert _safe("h2") == "h2" and _safe(-1) == -1

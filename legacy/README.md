@@ -89,7 +89,7 @@ Pipeline sẽ tự động:
 
 ### 📄 License
 
-Mã nguồn được phân phối theo giấy phép **MIT**.
+Repo cũ phát hành theo MIT; bản trong `legacy/` của repo này theo Apache-2.0 như phần còn lại (xem [LICENSE](../LICENSE)).
 
 ---
 

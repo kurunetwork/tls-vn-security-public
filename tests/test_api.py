@@ -47,8 +47,8 @@ def test_optional_bearer_token(database_url, monkeypatch):
     with TestClient(create_app(settings)) as public:
         assert public.get("/api/v1/settings").status_code == 200
 
-    monkeypatch.setenv("API_TOKEN", "test-only")
-    with TestClient(create_app(settings)) as protected:
+    monkeypatch.setenv("API_TOKEN", "test-only")  # read by Settings, like any setting from the config file
+    with TestClient(create_app(Settings(database_url=database_url))) as protected:
         for headers in ({}, {"Authorization": "Bearer wrong"}, {"Authorization": "Basic test-only"}):
             response = protected.get("/api/v1/settings", headers=headers)
             assert response.status_code == 401

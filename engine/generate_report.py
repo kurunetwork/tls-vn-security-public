@@ -138,13 +138,18 @@ def csv_rows(records, assessments):
                    n_not_applicable=counts['not_applicable'])
 
 
+def _safe(value):
+    # Spreadsheet formula injection: same rule as reports.export.safe_csv, for scanner-supplied strings.
+    return "'" + value if isinstance(value, str) and value.lstrip().startswith(('=', '+', '-', '@')) else value
+
+
 def write_outputs(run_dir, records, assessments):
     csv_path, stats_path = run_dir / 'results.csv', run_dir / 'statistics.json'
     with csv_path.open('w', encoding='utf-8', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=CSV_FIELDS, lineterminator='\n')
         writer.writeheader()
         for row in csv_rows(records, assessments):
-            writer.writerow({k: '' if v is None else str(v).lower() if isinstance(v, bool) else v
+            writer.writerow({k: '' if v is None else str(v).lower() if isinstance(v, bool) else _safe(v)
                              for k, v in row.items()})
     stats = statistics(records, assessments)
     stats_path.write_text(json.dumps(stats, ensure_ascii=False, indent=2, sort_keys=True) + '\n',

@@ -197,7 +197,7 @@ Nguồn cố định: [NIST SP 800-52 Rev.2, tháng 08/2019](https://nvlpubs.nis
 
 ### 7.2. Danh mục rule dự kiến
 
-**Hiện trạng:** đã có [rule packs NIST 1.0.0 / BSI 1.0.1 và evaluator offline](standards/README.md): 5 tiêu chí NIST edition 2019 và 11 tiêu chí BSI edition 2026-01, kèm PDF/hash và fixture thực thi. Đây là tập tiêu chí phiên quan sát, không phải toàn bộ danh mục bên dưới hoặc chứng nhận tuân thủ toàn endpoint. LIST pass chỉ xác nhận thành viên bảng; LIST fail không tự chuyển thành NON_COMPLIANT nếu tiêu chuẩn còn ngoại lệ ngoài scope. Phần coverage chưa triển khai được liệt kê trong README của pack, không được tự coi là pass/NA. Không nạp rule → NOT_ASSESSED; rule chưa kiểm chứng → unknown. Chỉ tổng hợp khi profile bắt buộc/khuyến nghị và scope đã được xác định.
+**Hiện trạng:** đã có [rule packs NIST 1.0.0 / BSI 1.0.1 và evaluator offline](../standards/README.md): 5 tiêu chí NIST edition 2019 và 11 tiêu chí BSI edition 2026-01, kèm PDF/hash và fixture thực thi. Đây là tập tiêu chí phiên quan sát, không phải toàn bộ danh mục bên dưới hoặc chứng nhận tuân thủ toàn endpoint. LIST pass chỉ xác nhận thành viên bảng; LIST fail không tự chuyển thành NON_COMPLIANT nếu tiêu chuẩn còn ngoại lệ ngoài scope. Phần coverage chưa triển khai được liệt kê trong README của pack, không được tự coi là pass/NA. Không nạp rule → NOT_ASSESSED; rule chưa kiểm chứng → unknown. Chỉ tổng hợp khi profile bắt buộc/khuyến nghị và scope đã được xác định.
 
 | Rule | Đối tượng bằng chứng | Điều kiện đưa vào đánh giá |
 | --- | --- | --- |

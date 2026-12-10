@@ -24,7 +24,7 @@ Report `standards/lab-results.json` chứa phiên bản runtime, endpoint, ID n�
 ## Các phần đã thử kiểm tra nhưng chưa nghiệm thu
 
 - Không tìm thấy zgrab2/tls_checker trong PATH hoặc các vị trí user thông dụng đã kiểm tra. Không khẳng định chúng vắng mặt ở mọi container/máy khác. Chưa có engine/version và output thật để nghiệm thu mapping adapter; lab Python không thay được bước này.
-- Tìm thấy OpenSSL tại `C:/Program Files/Git/usr/bin/openssl.exe`, nhưng lệnh version bị allowlist LeanCTX từ chối; Docker cũng đã bị từ chối. Không chạy lại bằng wrapper hay thay cấu hình quyền. Chưa kiểm provider/module FIPS của executable đó.
+- Tìm thấy OpenSSL tại `C:/Program Files/Git/usr/bin/openssl.exe`, nhưng môi trường lúc đó không cho chạy lệnh version hay Docker. Chưa kiểm provider/module FIPS của executable đó.
 - EtM/EMS/truncated_hmac vẫn null: chưa có evidence thương lượng từ engine đã nghiệm thu. Không biến null thành false, không coi cipher LIST pass là đủ điều kiện EtM/PFS.
 - Appendix C/D: chưa có context PSK/RSA transport và hồ sơ vận hành của hệ thống đích để xét ngoại lệ; không lấy cấu hình lab tự tạo làm xác nhận ngoại lệ cho domain thật.
 - FIPS: chưa có hồ sơ module/version, validation certificate, operating environment và chế độ triển khai của hệ thống đích. Không có kết luận FIPS pass/fail từ lab này. Kể cả một provider được bật cũng chưa đủ chứng minh toàn bộ deployment phù hợp.

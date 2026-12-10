@@ -1,6 +1,5 @@
 from contextlib import asynccontextmanager
 from hmac import compare_digest
-from os import getenv
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -58,7 +57,7 @@ def require_job(session, job_id):
 
 def create_app(settings: Settings | None = None):
     settings = settings or Settings()
-    api_token = getenv("API_TOKEN", "").encode("utf-8")
+    api_token = settings.api_token.encode("utf-8")
 
     def require_token(
         credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))],

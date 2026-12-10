@@ -21,4 +21,4 @@ Preflight retains stdout/stderr/exit status, package versions and hashes. Nonzer
 
 Next acceptance gate: build pinned tools and run each engine against known local TLS/HTTP cases; assert redirect is not followed, pinning/SNI and same-session linkage; preserve raw outputs and map unsupported fields to unknown. The current preflight checks tool availability only. Removing HTTPX follow-redirects and its user-specific executable path does not by itself implement all DESIGN_SPEC HTTP profile requirements.
 
-Docker execution through the agent was denied by LeanCTX in this session. Build/runtime and adapter mapping remain unverified until the commands above execute successfully and local probe fixtures pass.
+Docker could not be run in the environment used at the time. Build/runtime and adapter mapping remain unverified until the commands above execute successfully and local probe fixtures pass.
