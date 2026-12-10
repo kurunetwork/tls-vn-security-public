@@ -37,7 +37,7 @@ thần "AI là công cụ hỗ trợ, người làm chịu trách nhiệm cuối
 ## 4. Lưu vết
 
 - Lịch sử Git của kho mã (từ 05/04/2026) ghi từng thay đổi và lý do.
-- Kết quả trích xuất quy tắc của từng lượt AI và bảng so sánh: `docs/research/extractions/`.
+- Bảng so sánh các lượt trích xuất: `docs/research/extractions/`. Bản thô của từng lượt không công khai vì chứa trích dẫn BSI (xem README trong thư mục đó).
 - Nhật ký làm việc với trợ lý AI được lưu cục bộ, có thể cung cấp khi hội đồng yêu cầu.
 
 ## 5. Xác nhận của sinh viên
