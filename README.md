@@ -29,6 +29,9 @@ docker compose up -d --no-build
 Bốn dịch vụ dùng chung một image; `up --build` dựng song song cả bốn và trên Docker Desktop
 29.8 từng lỗi `rpc error ... EOF` (03/12/2026), nên dựng một lần qua `migrate`.
 
+Không mở cổng 8000 hoặc 8501 ra Internet. Khi cần chia sẻ trong mạng nội bộ,
+đặt biến môi trường `API_TOKEN` trước khi chạy Compose để bảo vệ API.
+
 Mở **[giao diện](http://localhost:8501)** → bấm **Tạo một lượt demo** → đợi vài giây
 → chọn **Kết quả & báo cáo**, bấm **Làm mới dữ liệu**. Có thể tải JSON, CSV hoặc HTML;
 mở HTML trong trình duyệt để in/lưu PDF. [Swagger API](http://localhost:8000/docs).

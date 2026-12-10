@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
 import pytest
@@ -8,6 +9,8 @@ from backend.config import Settings
 from backend.database import make_engine, make_session_factory
 from backend.main import create_app
 from backend.models import ScanJob
+from backend.worker import process_one
+from scanner import demo
 
 
 def domain(client, name="example.vn"):
@@ -20,6 +23,76 @@ def job(client):
     response = client.post("/api/v1/scan-jobs", json={"domain_id": domain(client)["id"]})
     assert response.status_code == 201
     return response.json()
+
+
+def test_queue_limit_across_api_instances(database_url, monkeypatch):
+    monkeypatch.setenv("MAX_QUEUED_JOBS", "1")
+    path = "/api/v1/scan-jobs"
+    settings = Settings(database_url=database_url)
+    with TestClient(create_app(settings)) as first, TestClient(create_app(settings)) as second:
+        domain_ids = [domain(first, name)["id"] for name in ("first.vn", "second.vn")]
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            attempts = [pool.submit(client.post, path, json={"domain_id": domain_id})
+                        for client, domain_id in zip((first, second), domain_ids)]
+            responses = {response.status_code: response for response in (attempt.result() for attempt in attempts)}
+        assert set(responses) == {201, 429}
+        assert responses[429].json()["detail"] == "Hàng chờ quét đã đầy. Vui lòng thử lại sau."
+        queued, = first.get(path).json()
+        assert first.patch(f"{path}/{queued['id']}/status", json={"status": "running", "expected_revision": 1}).status_code == 200
+        assert second.post(path, json={"domain_id": domain_ids[0]}).status_code == 201
+
+
+def test_optional_bearer_token(database_url, monkeypatch):
+    settings = Settings(database_url=database_url)
+    with TestClient(create_app(settings)) as public:
+        assert public.get("/api/v1/settings").status_code == 200
+
+    monkeypatch.setenv("API_TOKEN", "test-only")
+    with TestClient(create_app(settings)) as protected:
+        for headers in ({}, {"Authorization": "Bearer wrong"}, {"Authorization": "Basic test-only"}):
+            response = protected.get("/api/v1/settings", headers=headers)
+            assert response.status_code == 401
+            assert response.headers["WWW-Authenticate"] == "Bearer"
+        assert protected.post("/api/v1/scan-jobs", json={}).status_code == 401
+        assert protected.get("/api/v1/settings", headers={"Authorization": "Bearer test-only"}).status_code == 200
+        for path in ("/health", "/ready"):
+            assert protected.get(path).status_code == 200
+
+
+@pytest.mark.parametrize(("queued_mode", "worker_mode"), [("demo", "live"), ("live", "demo")])
+def test_worker_rejects_jobs_created_in_another_mode(database_url, queued_mode, worker_mode):
+    with TestClient(create_app(Settings(database_url=database_url, scan_mode=queued_mode))) as client:
+        initial = job(client)
+        assert initial["config"] == {"port": 443, "timeout_seconds": 30}
+        path = f"/api/v1/scan-jobs/{initial['id']}"
+
+        def unexpected_scan(*args):
+            pytest.fail("Worker must not scan when the modes differ")
+
+        assert process_one(client.app.state.sessions, worker_mode, unexpected_scan)
+        failed = client.get(path).json()
+        assert failed["status"] == "failed" and failed["started_at"] is None and failed["finished_at"]
+        assert failed["error"] == {
+            "code": "scan_mode_mismatch",
+            "message": f"Job tạo ở chế độ {queued_mode}, worker đang chạy {worker_mode}. Hãy tạo lại job.",
+        }
+        assert [event["status"] for event in client.get(path + "/events").json()] == ["queued", "failed"]
+        assert client.get(path + "/results").json() == []
+
+
+def test_worker_keeps_legacy_job_behavior(client):
+    domain_id = domain(client)["id"]
+    with client.app.state.sessions() as db:
+        legacy = ScanJob(domain_id=domain_id, config={"port": 443, "timeout_seconds": 30})
+        db.add(legacy)
+        db.commit()
+
+    def scan(host, config, mode):
+        assert mode == "demo"
+        return demo.scan(host, config)
+
+    assert process_one(client.app.state.sessions, "demo", scan)
+    assert client.get(f"/api/v1/scan-jobs/{legacy.id}").json()["status"] == "completed"
 
 
 def test_normalization_duplicates_import(client):

@@ -1,5 +1,6 @@
 """End-to-end smoke test against running Compose/native services (demo mode)."""
 import argparse
+import os
 import time
 
 import httpx
@@ -10,7 +11,9 @@ def main():
     parser.add_argument("--api", default="http://127.0.0.1:8000")
     parser.add_argument("--dashboard", default="http://127.0.0.1:8501")
     args = parser.parse_args()
-    with httpx.Client(base_url=args.api, timeout=15) as client:
+    token = os.environ.get("API_TOKEN")
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    with httpx.Client(base_url=args.api, timeout=15, headers=headers) as client:
         response = client.get("/api/v1/settings")
         response.raise_for_status()
         if response.json()["scan_mode"] != "demo":

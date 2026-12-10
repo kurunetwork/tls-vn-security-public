@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -46,7 +47,11 @@ def timestamp(value):
 
 def api_request(api, path, body=None):
     data = None if body is None else json.dumps(body).encode("utf-8")
-    request = Request(api + path, data=data, headers={"Content-Type": "application/json"})
+    headers = {"Content-Type": "application/json"}
+    token = os.environ.get("API_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    request = Request(api + path, data=data, headers=headers)
     opener = build_opener(ProxyHandler({}), NoRedirects())
     try:
         with opener.open(request, timeout=60) as response:

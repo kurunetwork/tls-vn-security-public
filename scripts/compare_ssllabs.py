@@ -5,6 +5,7 @@ import csv
 import html
 import ipaddress
 import json
+import os
 import re
 import sys
 import time
@@ -366,12 +367,14 @@ def local_reports(base, skipped):
         raise ValueError("Cổng API không hợp lệ")
     # Do not send even loopback traffic through a proxy or follow a redirect.
     opener = request.build_opener(request.ProxyHandler({}), NoRedirect())
+    token = os.environ.get("API_TOKEN")
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
     base = base.rstrip("/") + JOB_PATH
     limit = PAGE_SIZE
     offset = 0
     while True:
         query = parse.urlencode({"status": "completed", "limit": limit, "offset": offset})
-        with opener.open(f"{base}?{query}", timeout=30) as response:
+        with opener.open(request.Request(f"{base}?{query}", headers=headers), timeout=30) as response:
             jobs = json.load(response)
         if not isinstance(jobs, list):
             raise ValueError("API phải trả về danh sách tác vụ")
@@ -382,7 +385,7 @@ def local_reports(base, skipped):
                 continue
             source = f"{base}/{parse.quote(job_id, safe='')}/report"
             try:
-                with opener.open(source, timeout=30) as response:
+                with opener.open(request.Request(source, headers=headers), timeout=30) as response:
                     report = json.load(response)
                 if not isinstance(report, dict):
                     raise ValueError("JSON phải chứa một đối tượng")

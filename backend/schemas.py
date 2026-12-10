@@ -121,6 +121,13 @@ class JobRead(Output):
     finished_at: datetime | None
     revision: int
 
+    @field_validator("config", mode="before")
+    @classmethod
+    def omit_scan_mode(cls, value):
+        if isinstance(value, dict) and "scan_mode" in value:
+            return {key: item for key, item in value.items() if key != "scan_mode"}
+        return value
+
 
 class EventRead(Output):
     id: UUID

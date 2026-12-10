@@ -10,9 +10,10 @@ from backend.models import Base
 
 
 @pytest.fixture(autouse=True)
-def demo_scan_mode(monkeypatch):
+def test_settings(monkeypatch):
     # A developer's .env may say SCAN_MODE=live; tests must never depend on it or touch the network.
     monkeypatch.setenv("SCAN_MODE", "demo")
+    monkeypatch.setenv("API_TOKEN", "")
 
 
 @pytest.fixture

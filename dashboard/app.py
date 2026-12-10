@@ -80,6 +80,8 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 API = os.environ.get("API_URL", "http://127.0.0.1:8000").rstrip("/")
+API_TOKEN = os.environ.get("API_TOKEN")
+API_HEADERS = {"Authorization": f"Bearer {API_TOKEN}"} if API_TOKEN else {}
 PAGE_OVERVIEW = "Tổng quan"
 PAGE_SCAN = "Quét tên miền"
 PAGE_STATISTICS = "Thống kê"
@@ -222,7 +224,7 @@ def resolve_domain_ids(names_needed):
 
 def api(method, path, **kwargs):
     try:
-        response = httpx.request(method, API + "/api/v1" + path, timeout=15, **kwargs)
+        response = httpx.request(method, API + "/api/v1" + path, timeout=15, headers=API_HEADERS, **kwargs)
         if response.is_error:
             st.error(f"Yêu cầu chưa thành công ({response.status_code}): {response.text[:700]}")
             return None
@@ -234,7 +236,7 @@ def api(method, path, **kwargs):
 
 def fetch_download(path, timeout=15):
     try:
-        response = httpx.get(API + "/api/v1" + path, timeout=timeout)
+        response = httpx.get(API + "/api/v1" + path, timeout=timeout, headers=API_HEADERS)
         response.raise_for_status()
         return response.content
     except httpx.HTTPError:

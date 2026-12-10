@@ -56,8 +56,16 @@ def process_one(sessions, mode="demo", scanner=run_scan, *, on_claim_lost=None):
         job = db.scalar(select(ScanJob).where(ScanJob.status == "queued").order_by(ScanJob.created_at, ScanJob.id).limit(1))
         if job is None:
             return False
-        host = db.get(Domain, job.domain_id).name
-        job.status, job.started_at = "running", now()
+        config = dict(job.config)
+        queued_mode = config.pop("scan_mode", mode)
+        mode_mismatch = queued_mode != mode
+        if mode_mismatch:
+            job.status, job.finished_at = "failed", now()
+            job.error = {"code": "scan_mode_mismatch",
+                         "message": f"Job tạo ở chế độ {queued_mode}, worker đang chạy {mode}. Hãy tạo lại job."}
+        else:
+            host = db.get(Domain, job.domain_id).name
+            job.status, job.started_at = "running", now()
         try:
             event(db, job)
             db.commit()
@@ -66,7 +74,9 @@ def process_one(sessions, mode="demo", scanner=run_scan, *, on_claim_lost=None):
             if on_claim_lost is not None:
                 on_claim_lost()
             return False
-        job_id, revision, config = job.id, job.revision, dict(job.config)
+        if mode_mismatch:
+            return True
+        job_id, revision = job.id, job.revision
     error_code = "worker_error"
     try:
         observation = scanner(host, config, mode)

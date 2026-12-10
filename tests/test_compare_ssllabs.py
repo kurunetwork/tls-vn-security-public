@@ -6,8 +6,10 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from fastapi.testclient import TestClient
 
-from backend.database import make_engine, make_session_factory
+from backend.config import Settings
+from backend.main import create_app
 from backend.worker import process_one
 from scanner import demo
 from scripts import compare_ssllabs as compare
@@ -171,7 +173,11 @@ def test_local_api_pagination_with_mocked_urllib(reports, monkeypatch):
     local, _ = reports
     queries = []
 
-    def open_url(url, *, timeout):
+    monkeypatch.setenv("API_TOKEN", "test-only")
+
+    def open_url(request, *, timeout):
+        assert request.get_header("Authorization") == "Bearer test-only"
+        url = request.full_url
         assert url.startswith("http://127.0.0.1:8000/api/v1/scan-jobs")
         if url.endswith("/report"):
             return io.BytesIO(json.dumps(local).encode())
@@ -203,18 +209,15 @@ def test_compare_reads_actual_job_report_shape(reports, client, database_url, tm
                           parameters={**config, "adapter": "native-v1"})
         return result
 
-    engine = make_engine(database_url)
-    try:
-        sessions = make_session_factory(engine)
-        for mode in ("live", "demo"):
-            assert client.post(compare.JOB_PATH, json={"domain_id": domain["id"]}).status_code == 201
-            assert process_one(sessions, mode, scan)
-        assert client.post(compare.JOB_PATH, json={"domain_id": domain["id"]}).status_code == 201
-    finally:
-        engine.dispose()
+    with TestClient(create_app(Settings(database_url=database_url, scan_mode="live"))) as live:
+        assert live.post(compare.JOB_PATH, json={"domain_id": domain["id"]}).status_code == 201
+        assert process_one(live.app.state.sessions, "live", scan)
+    assert client.post(compare.JOB_PATH, json={"domain_id": domain["id"]}).status_code == 201
+    assert process_one(client.app.state.sessions, "demo", scan)
+    assert client.post(compare.JOB_PATH, json={"domain_id": domain["id"]}).status_code == 201
 
-    def open_url(url, *, timeout):
-        target = urlsplit(url)
+    def open_url(request, *, timeout):
+        target = urlsplit(request.full_url)
         response = client.get(target.path + ("?" + target.query if target.query else ""))
         assert response.status_code == 200
         return io.BytesIO(response.content)

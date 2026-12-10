@@ -1,10 +1,13 @@
 from contextlib import asynccontextmanager
+from hmac import compare_digest
+from os import getenv
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from fastapi.responses import Response
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pathlib import Path
 from sqlalchemy import select, text, func
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
@@ -55,6 +58,15 @@ def require_job(session, job_id):
 
 def create_app(settings: Settings | None = None):
     settings = settings or Settings()
+    api_token = getenv("API_TOKEN", "").encode("utf-8")
+
+    def require_token(
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))],
+    ):
+        if credentials is None or not compare_digest(credentials.credentials.encode("utf-8"), api_token):
+            raise HTTPException(401, "Cần mã xác thực Bearer hợp lệ", headers={"WWW-Authenticate": "Bearer"})
+
+    api = APIRouter(prefix="/api/v1", dependencies=[Depends(require_token)] if api_token else [])
 
     @asynccontextmanager
     async def lifespan(app):
@@ -75,27 +87,27 @@ def create_app(settings: Settings | None = None):
     def health():
         return {"status": "ok"}
 
-    @app.get("/api/v1/settings")
+    @api.get("/settings")
     def public_settings():
         return {"scan_mode": settings.scan_mode, "prototype": True, "full_compliance": "not_assessed"}
 
-    @app.get("/api/v1/summary")
+    @api.get("/summary")
     def summary(db: DB):
         return {"domains": db.scalar(select(func.count()).select_from(Domain)),
                 "jobs": dict(db.execute(select(ScanJob.status, func.count()).group_by(ScanJob.status)).all()),
                 "results": db.scalar(select(func.count()).select_from(ScanResult)),
                 "findings": dict(db.execute(select(Finding.status, func.count()).group_by(Finding.status)).all())}
 
-    @app.get("/api/v1/statistics")
+    @api.get("/statistics")
     def statistics(db: DB, mode: StatisticsMode = "live"):
         return statistics_payload(db, mode)
 
-    @app.get("/api/v1/statistics/percentile")
+    @api.get("/statistics/percentile")
     def statistics_percentile(db: DB, risk_score: Annotated[float, Query(ge=0, allow_inf_nan=False)],
                               mode: StatisticsMode = "baseline", result_id: str | None = None):
         return risk_percentile(db, mode, risk_score, result_id)
 
-    @app.get("/api/v1/assessments")
+    @api.get("/assessments")
     def assessments(db: DB, min_risk: MinRisk = None, mode: AssessmentMode | None = None,
                     limit: Limit = 50, offset: Offset = 0):
         rows = db.execute(assessment_query(min_risk, mode).limit(limit).offset(offset))
@@ -104,7 +116,7 @@ def create_app(settings: Settings | None = None):
                  "risk_score": evaluation.risk_score, "coverage": evaluation.coverage,
                  "ruleset_version": evaluation.ruleset_version} for evaluation, result, name in rows]
 
-    @app.get("/api/v1/assessments/export")
+    @api.get("/assessments/export")
     def export_assessments(db: DB, format: Literal["csv"] = "csv", min_risk: MinRisk = None,
                            mode: AssessmentMode | None = None):
         query = assessment_query(min_risk, mode).options(load_only(
@@ -132,7 +144,7 @@ def create_app(settings: Settings | None = None):
         db.execute(text("SELECT 1"))
         return {"status": "ready"}
 
-    @app.post("/api/v1/domains", response_model=DomainRead, status_code=201)
+    @api.post("/domains", response_model=DomainRead, status_code=201)
     def add_domain(body: DomainCreate, db: DB):
         domain = Domain(**body.model_dump())
         db.add(domain)
@@ -143,7 +155,7 @@ def create_app(settings: Settings | None = None):
             raise HTTPException(409, "Tên miền đã tồn tại") from None
         return domain
 
-    @app.post("/api/v1/domains/import", response_model=ImportRead)
+    @api.post("/domains/import", response_model=ImportRead)
     def import_domains(body: DomainImport, db: DB):
         created, duplicates, rejected = [], [], []
         for index, value in enumerate(body.domains):
@@ -164,29 +176,38 @@ def create_app(settings: Settings | None = None):
         db.commit()
         return {"created": created, "duplicates": duplicates, "rejected": rejected}
 
-    @app.get("/api/v1/domains", response_model=list[DomainRead])
+    @api.get("/domains", response_model=list[DomainRead])
     def list_domains(db: DB, limit: Limit = 50, offset: Offset = 0):
         return db.scalars(select(Domain).order_by(Domain.created_at, Domain.id).offset(offset).limit(limit)).all()
 
-    @app.get("/api/v1/domains/{domain_id}", response_model=DomainRead)
+    @api.get("/domains/{domain_id}", response_model=DomainRead)
     def get_domain(domain_id: UUID, db: DB):
         domain = db.get(Domain, str(domain_id))
         if domain is None:
             raise HTTPException(404, "Không tìm thấy tên miền")
         return domain
 
-    @app.post("/api/v1/scan-jobs", response_model=JobRead, status_code=201)
+    @api.post("/scan-jobs", response_model=JobRead, status_code=201)
     def create_job(body: JobCreate, db: DB):
+        # Hold the admission lock across the count and insert, including across API processes.
+        dialect = db.get_bind().dialect.name
+        if dialect == "postgresql":
+            db.execute(text("SELECT pg_advisory_xact_lock(86720, 1)"))
+        elif dialect == "sqlite":
+            db.execute(text("BEGIN IMMEDIATE"))
         if db.get(Domain, str(body.domain_id)) is None:
             raise HTTPException(404, "Không tìm thấy tên miền")
-        job = ScanJob(domain_id=str(body.domain_id), config=body.config.model_dump())
+        queued = db.scalar(select(func.count()).select_from(ScanJob).where(ScanJob.status == "queued"))
+        if queued >= settings.max_queued_jobs:
+            raise HTTPException(429, "Hàng chờ quét đã đầy. Vui lòng thử lại sau.")
+        job = ScanJob(domain_id=str(body.domain_id), config={**body.config.model_dump(), "scan_mode": settings.scan_mode})
         db.add(job)
         db.flush()
         db.add(JobEvent(job_id=job.id, revision=job.revision, status="queued", occurred_at=job.created_at))
         db.commit()
         return job
 
-    @app.get("/api/v1/scan-jobs", response_model=list[JobRead])
+    @api.get("/scan-jobs", response_model=list[JobRead])
     def list_jobs(db: DB, domain_id: UUID | None = None, status: JobStatus | None = None,
                   limit: Limit = 50, offset: Offset = 0, newest_first: bool = False):
         query = select(ScanJob)
@@ -197,16 +218,16 @@ def create_app(settings: Settings | None = None):
         order = (ScanJob.created_at.desc(), ScanJob.id.desc()) if newest_first else (ScanJob.created_at, ScanJob.id)
         return db.scalars(query.order_by(*order).offset(offset).limit(limit)).all()
 
-    @app.get("/api/v1/scan-jobs/{job_id}", response_model=JobRead)
+    @api.get("/scan-jobs/{job_id}", response_model=JobRead)
     def get_job(job_id: UUID, db: DB):
         return require_job(db, job_id)
 
-    @app.get("/api/v1/scan-jobs/{job_id}/events", response_model=list[EventRead])
+    @api.get("/scan-jobs/{job_id}/events", response_model=list[EventRead])
     def get_events(job_id: UUID, db: DB):
         require_job(db, job_id)
         return db.scalars(select(JobEvent).where(JobEvent.job_id == str(job_id)).order_by(JobEvent.revision)).all()
 
-    @app.patch("/api/v1/scan-jobs/{job_id}/status", response_model=JobRead)
+    @api.patch("/scan-jobs/{job_id}/status", response_model=JobRead)
     def transition_job(job_id: UUID, body: JobTransition, db: DB):
         job = require_job(db, job_id)
         allowed = {"queued": {"running", "failed"}, "running": {"completed", "failed"}}
@@ -229,13 +250,13 @@ def create_app(settings: Settings | None = None):
             raise HTTPException(409, "Tác vụ vừa được cập nhật bởi tiến trình khác") from None
         return job
 
-    @app.get("/api/v1/scan-jobs/{job_id}/results", response_model=list[ResultRead])
+    @api.get("/scan-jobs/{job_id}/results", response_model=list[ResultRead])
     def get_results(job_id: UUID, db: DB):
         require_job(db, job_id)
         return [result_payload(db, item) for item in db.scalars(select(ScanResult).where(
             ScanResult.job_id == str(job_id)).order_by(ScanResult.started_at, ScanResult.id))]
 
-    @app.get("/api/v1/scan-jobs/{job_id}/report")
+    @api.get("/scan-jobs/{job_id}/report")
     def report(job_id: UUID, db: DB, format: Annotated[str, Query(pattern="^(json|html|csv)$")] = "json"):
         payload = job_report(db, require_job(db, job_id))
         if format == "json":
@@ -244,7 +265,7 @@ def create_app(settings: Settings | None = None):
         return Response(content=export, media_type="text/html" if format == "html" else "text/csv",
                         headers={"Content-Disposition": f'attachment; filename="tls-{job_id}.{format}"'})
 
-    @app.get("/api/v1/templates/{server}")
+    @api.get("/templates/{server}")
     def config_template(server: str):
         if server not in {"nginx", "apache"}:
             raise HTTPException(404, "Chỉ có mẫu nginx/apache")
@@ -252,6 +273,7 @@ def create_app(settings: Settings | None = None):
         return Response(path.read_text(encoding="utf-8"), media_type="text/plain",
                         headers={"Content-Disposition": f'attachment; filename="{server}-example.conf"'})
 
+    app.include_router(api)
     return app
 
 
