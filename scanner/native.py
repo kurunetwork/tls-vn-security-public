@@ -26,7 +26,7 @@ def public_ip(address):
     ip = ipaddress.ip_address(address)
     if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
         ip = ip.ipv4_mapped
-    return ip.is_global and not ip.is_multicast and not ip.is_unspecified
+    return ip.is_global and not ip.is_multicast and not ip.is_unspecified and not getattr(ip, 'is_site_local', False)
 
 
 def resolve_public(host, port, timeout):

@@ -8,7 +8,7 @@ import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-STANDARDS = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(r"G:\My Drive\tls-vn-assessment\standards")
+STANDARDS = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(r"..\tls-vn-assessment\standards")
 DAY = "2026-12-03T00:00:00Z"
 
 spec = importlib.util.spec_from_file_location("evaluate_ref", STANDARDS / "evaluate.py")

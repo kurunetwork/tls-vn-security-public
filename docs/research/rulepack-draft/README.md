@@ -20,7 +20,7 @@ Từ commit `b7962ec` (nhánh `integrate/rulepack-1.1.0` của `tls-vn-assessmen
 bản nháp, nên test cần bản 1.0.x làm mốc so. Lấy mốc từ commit `e9922bc` rồi truyền đường dẫn:
 
 ```powershell
-git -C "G:\My Drive\tls-vn-assessment" archive e9922bc standards -o "$env:TEMP\baseline.tar"; tar -xf "$env:TEMP\baseline.tar" -C $env:TEMP
+git -C "..\tls-vn-assessment" archive e9922bc standards -o "$env:TEMP\baseline.tar"; tar -xf "$env:TEMP\baseline.tar" -C $env:TEMP
 ```
 
 ```powershell

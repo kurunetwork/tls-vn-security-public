@@ -28,3 +28,7 @@ dist/
 legacy-data/
 # Text extracted from the pinned source PDFs (regenerate locally)
 standards/sources/*.txt
+# Public copy: never commit per-domain scan data or the publisher PDFs
+standards/sources/*.pdf
+legacy/data/
+data/validation/hosts.txt

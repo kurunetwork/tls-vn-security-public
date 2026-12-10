@@ -168,7 +168,7 @@ def test_rules_determinism_no_duplicate_penalty():
     assert all(finding["evidence"] and finding["rule_source"] and finding["recommendation"] for finding in first["findings"])
 
 
-@pytest.mark.parametrize("ip", ["127.0.0.1", "10.0.0.1", "169.254.169.254", "::1", "::ffff:127.0.0.1", "224.0.0.1", "192.0.2.1", "100.64.0.1"])
+@pytest.mark.parametrize("ip", ["127.0.0.1", "10.0.0.1", "169.254.169.254", "::1", "::ffff:127.0.0.1", "224.0.0.1", "192.0.2.1", "100.64.0.1", "fec0::1"])
 def test_blocks_non_public_targets(ip):
     assert not native.public_ip(ip)
 

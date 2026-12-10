@@ -1,7 +1,7 @@
 # Nghiên cứu NIST SP 800-52r2 và BSI TR-02102-2 để xây luật
 
 Thư mục này chứa báo cáo nghiên cứu, ma trận yêu cầu và **bản nháp rule pack mới**.
-Hai repo đọc chung tại đường dẫn `G:\My Drive\tls-vn-security\docs\research\`:
+Hai repo đọc chung tại đường dẫn `docs/research/` (bản gốc nằm trên máy tác giả):
 
 - `tls-vn-security` (repo này): ghi ở đây, trên nhánh `research/nist-bsi-rules`.
 - `tls-vn-assessment` (bản chính ổ G): chỉ đọc thư mục này. Rule pack thật ở

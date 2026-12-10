@@ -12,7 +12,7 @@ import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-DEFAULT_STANDARDS = pathlib.Path(r"G:\My Drive\tls-vn-assessment\standards")
+DEFAULT_STANDARDS = pathlib.Path(r"..\tls-vn-assessment\standards")
 ALL = "all servers"
 PUBLIC = "citizen-or-business"
 GOV = "government-only"

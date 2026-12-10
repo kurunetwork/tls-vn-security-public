@@ -8,8 +8,9 @@ def main():
     output = root / "dist/tls-vn-security-prototype.zip"
     output.parent.mkdir(exist_ok=True)
     files = [root / name for name in ("README.md", "pyproject.toml", "requirements.lock", "Dockerfile",
-                                      "compose.yaml", ".dockerignore", ".env.example", ".gitignore")]
-    for directory in ("backend", "scanner", "rules", "reports", "dashboard", "docs", "tests", "scripts", ".github"):
+                                      "compose.yaml", ".dockerignore", ".env.example", ".gitignore", "LICENSE", "NOTICE")]
+    for directory in ("backend", "scanner", "rules", "reports", "dashboard", "docs", "tests", "scripts", ".github",
+                      "standards", "engine", ".streamlit"):
         files.extend(path for path in (root / directory).rglob("*") if path.is_file()
                      and "__pycache__" not in path.parts and path.suffix not in {".pyc", ".pyo"})
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:

@@ -66,7 +66,7 @@ và [kết quả kiểm chứng](docs/VALIDATION.md)).
 5. Dashboard Streamlit 5 trang (`Tổng quan`, `Quét tên miền`, `Thống kê`, `Kết quả & báo cáo`, `Thuật ngữ`) qua REST API FastAPI.
 6. Báo cáo HTML/CSV/JSON kèm gợi ý cấu hình Nginx/Apache theo từng quy tắc (`reports/remediation.py`) và mẫu cấu hình tham khảo.
 
-Đề cương nêu 6.456 tên miền; dữ liệu thô `legacy/data/tls_dict.json` trong kho hiện có 6.599 bản ghi, không tự động nạp khi khởi động (nhập qua CLI `backend/import_legacy.py`).
+Đề cương nêu 6.456 tên miền; lượt quét baseline có 6.599 bản ghi. Bản công khai không kèm dữ liệu theo từng tên miền; tự quét lại rồi nhập qua CLI `backend/import_legacy.py`.
 
 ## Công nghệ dự kiến
 
@@ -102,6 +102,7 @@ Giao diện Streamlit, scanner native và Docker Compose đã có trong bản th
 ```powershell
 py -3 -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.lock
+.venv/Scripts/python.exe -m standards.fetch_sources
 .venv/Scripts/python.exe -m pip install --no-deps -e .
 Copy-Item .env.example .env
 ```
