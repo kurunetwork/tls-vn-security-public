@@ -19,7 +19,9 @@ def fetch(name, opener=urllib.request.urlopen):
     if path.exists():
         data = path.read_bytes()
     else:
-        with opener(source['url'], timeout=60) as response:
+        # Some publisher CDNs answer 403 to Python's default User-Agent.
+        request = urllib.request.Request(source['url'], headers={'User-Agent': 'Mozilla/5.0 (tls-vn-security fetch_sources)'})
+        with opener(request, timeout=60) as response:
             data = response.read()
     digest = hashlib.sha256(data).hexdigest()
     if digest != source['sha256']:
