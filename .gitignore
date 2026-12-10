@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+# Configuration and local data
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite3
+*.log
+data/raw/
+data/processed/
+data/baseline/
+reports/output/
+# Editors
+.vscode/
+.idea/
+.DS_Store
+.local-postgres/
+.tmp/
+*.egg-info/
+dist/
+legacy-data/
+# Text extracted from the pinned source PDFs (regenerate locally)
+standards/sources/*.txt

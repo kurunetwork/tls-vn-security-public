@@ -1,0 +1,32 @@
+import os
+
+import pytest
+from fastapi.testclient import TestClient
+
+from backend.config import Settings
+from backend.database import make_engine
+from backend.main import create_app
+from backend.models import Base
+
+
+@pytest.fixture(autouse=True)
+def demo_scan_mode(monkeypatch):
+    # A developer's .env may say SCAN_MODE=live; tests must never depend on it or touch the network.
+    monkeypatch.setenv("SCAN_MODE", "demo")
+
+
+@pytest.fixture
+def database_url(tmp_path):
+    # TEST_DATABASE_URL must point to an isolated, disposable test database.
+    url = os.environ.get("TEST_DATABASE_URL", f"sqlite:///{tmp_path / 'test.db'}")
+    engine = make_engine(url)
+    Base.metadata.create_all(engine)
+    yield url
+    Base.metadata.drop_all(engine)
+    engine.dispose()
+
+
+@pytest.fixture
+def client(database_url):
+    with TestClient(create_app(Settings(database_url=database_url))) as client:
+        yield client

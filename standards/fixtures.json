@@ -1,0 +1,4238 @@
+[
+  {
+    "name": "NIST-CIPHER12-GENERAL-LIST pass",
+    "pack": "nist-2019",
+    "rule": "NIST-CIPHER12-GENERAL-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 49199
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-CIPHER12-GENERAL-LIST fail",
+    "pack": "nist-2019",
+    "rule": "NIST-CIPHER12-GENERAL-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 52392
+    },
+    "expected": [
+      "fail",
+      "not_in_cited_table"
+    ]
+  },
+  {
+    "name": "NIST-CIPHER12-GENERAL-LIST missing",
+    "pack": "nist-2019",
+    "rule": "NIST-CIPHER12-GENERAL-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [],
+      "cipher_id": 49199
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-CIPHER12-GENERAL-LIST missing field",
+    "pack": "nist-2019",
+    "rule": "NIST-CIPHER12-GENERAL-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": null
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-CIPHER12-GENERAL-LIST absent session",
+    "pack": "nist-2019",
+    "rule": "NIST-CIPHER12-GENERAL-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": false,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 49199
+    },
+    "expected": [
+      "unknown",
+      "session_not_observed"
+    ]
+  },
+  {
+    "name": "NIST-CIPHER13-LIST pass",
+    "pack": "nist-2019",
+    "rule": "NIST-CIPHER13-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 4869
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-CIPHER13-LIST fail",
+    "pack": "nist-2019",
+    "rule": "NIST-CIPHER13-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 4867
+    },
+    "expected": [
+      "fail",
+      "not_in_cited_table"
+    ]
+  },
+  {
+    "name": "NIST-CIPHER13-LIST missing",
+    "pack": "nist-2019",
+    "rule": "NIST-CIPHER13-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [],
+      "cipher_id": 4869
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-CIPHER13-LIST missing field",
+    "pack": "nist-2019",
+    "rule": "NIST-CIPHER13-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": null
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-CIPHER13-LIST absent session",
+    "pack": "nist-2019",
+    "rule": "NIST-CIPHER13-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": false,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 4869
+    },
+    "expected": [
+      "unknown",
+      "session_not_observed"
+    ]
+  },
+  {
+    "name": "NIST-COMPRESSION pass",
+    "pack": "nist-2019",
+    "rule": "NIST-COMPRESSION",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "compression_method": 0
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-COMPRESSION fail",
+    "pack": "nist-2019",
+    "rule": "NIST-COMPRESSION",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "compression_method": 1
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-COMPRESSION missing",
+    "pack": "nist-2019",
+    "rule": "NIST-COMPRESSION",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [],
+      "compression_method": 0
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-COMPRESSION missing field",
+    "pack": "nist-2019",
+    "rule": "NIST-COMPRESSION",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "compression_method": null
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-COMPRESSION absent session",
+    "pack": "nist-2019",
+    "rule": "NIST-COMPRESSION",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": false,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "compression_method": 0
+    },
+    "expected": [
+      "unknown",
+      "session_not_observed"
+    ]
+  },
+  {
+    "name": "NIST-CERT-VERSION pass",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-VERSION",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "certificate_version": 3
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-CERT-VERSION fail",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-VERSION",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "certificate_version": 2
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-CERT-VERSION missing",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-VERSION",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [],
+      "certificate_version": 3
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-CERT-VERSION missing field",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-VERSION",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "certificate_version": null
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-CERT-VERSION absent session",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-VERSION",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": false,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "certificate_version": 3
+    },
+    "expected": [
+      "unknown",
+      "session_not_observed"
+    ]
+  },
+  {
+    "name": "NIST-RSA-MINIMUM pass",
+    "pack": "nist-2019",
+    "rule": "NIST-RSA-MINIMUM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "certificate_key_algorithm": "RSA",
+      "certificate_key_bits": 2048
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-RSA-MINIMUM fail",
+    "pack": "nist-2019",
+    "rule": "NIST-RSA-MINIMUM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "certificate_key_algorithm": "RSA",
+      "certificate_key_bits": 2047
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-RSA-MINIMUM missing",
+    "pack": "nist-2019",
+    "rule": "NIST-RSA-MINIMUM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [],
+      "certificate_key_algorithm": "RSA",
+      "certificate_key_bits": 2048
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-RSA-MINIMUM missing field",
+    "pack": "nist-2019",
+    "rule": "NIST-RSA-MINIMUM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "certificate_key_algorithm": "RSA",
+      "certificate_key_bits": null
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-RSA-MINIMUM absent session",
+    "pack": "nist-2019",
+    "rule": "NIST-RSA-MINIMUM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": false,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "certificate_key_algorithm": "RSA",
+      "certificate_key_bits": 2048
+    },
+    "expected": [
+      "unknown",
+      "session_not_observed"
+    ]
+  },
+  {
+    "name": "BSI-VERSION-SESSION pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-VERSION-SESSION",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ]
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-VERSION-SESSION fail",
+    "pack": "bsi-2026",
+    "rule": "BSI-VERSION-SESSION",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.1",
+      "evidence_refs": [
+        "fixture:session-1"
+      ]
+    },
+    "expected": [
+      "fail",
+      "not_in_cited_table"
+    ]
+  },
+  {
+    "name": "BSI-VERSION-SESSION missing",
+    "pack": "bsi-2026",
+    "rule": "BSI-VERSION-SESSION",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": []
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-VERSION-SESSION absent session",
+    "pack": "bsi-2026",
+    "rule": "BSI-VERSION-SESSION",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": false,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "session_not_observed"
+    ]
+  },
+  {
+    "name": "BSI-CIPHER12-LIST pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-CIPHER12-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "authentication": "certificate",
+      "cipher_id": 49199
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-CIPHER12-LIST fail",
+    "pack": "bsi-2026",
+    "rule": "BSI-CIPHER12-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "authentication": "certificate",
+      "cipher_id": 52392
+    },
+    "expected": [
+      "not_listed",
+      "not_in_cited_table"
+    ]
+  },
+  {
+    "name": "BSI-CIPHER12-LIST missing",
+    "pack": "bsi-2026",
+    "rule": "BSI-CIPHER12-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [],
+      "authentication": "certificate",
+      "cipher_id": 49199
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-CIPHER12-LIST missing field",
+    "pack": "bsi-2026",
+    "rule": "BSI-CIPHER12-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "authentication": "certificate",
+      "cipher_id": null
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-CIPHER12-LIST absent session",
+    "pack": "bsi-2026",
+    "rule": "BSI-CIPHER12-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": false,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "authentication": "certificate",
+      "cipher_id": 49199
+    },
+    "expected": [
+      "unknown",
+      "session_not_observed"
+    ]
+  },
+  {
+    "name": "BSI-CBC-ETM pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-CBC-ETM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 49191,
+      "encrypt_then_mac": true
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-CBC-ETM fail",
+    "pack": "bsi-2026",
+    "rule": "BSI-CBC-ETM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 49191,
+      "encrypt_then_mac": false
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "BSI-CBC-ETM missing",
+    "pack": "bsi-2026",
+    "rule": "BSI-CBC-ETM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [],
+      "cipher_id": 49191,
+      "encrypt_then_mac": true
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-CBC-ETM missing field",
+    "pack": "bsi-2026",
+    "rule": "BSI-CBC-ETM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 49191,
+      "encrypt_then_mac": null
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-CBC-ETM absent session",
+    "pack": "bsi-2026",
+    "rule": "BSI-CBC-ETM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": false,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 49191,
+      "encrypt_then_mac": true
+    },
+    "expected": [
+      "unknown",
+      "session_not_observed"
+    ]
+  },
+  {
+    "name": "BSI-STATIC-FALLBACK pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-STATIC-FALLBACK",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 49189,
+      "pfs_unavailable": true
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-STATIC-FALLBACK fail",
+    "pack": "bsi-2026",
+    "rule": "BSI-STATIC-FALLBACK",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 49189,
+      "pfs_unavailable": false
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "BSI-STATIC-FALLBACK missing",
+    "pack": "bsi-2026",
+    "rule": "BSI-STATIC-FALLBACK",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [],
+      "cipher_id": 49189,
+      "pfs_unavailable": true
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-STATIC-FALLBACK missing field",
+    "pack": "bsi-2026",
+    "rule": "BSI-STATIC-FALLBACK",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 49189,
+      "pfs_unavailable": null
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-STATIC-FALLBACK absent session",
+    "pack": "bsi-2026",
+    "rule": "BSI-STATIC-FALLBACK",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": false,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 49189,
+      "pfs_unavailable": true
+    },
+    "expected": [
+      "unknown",
+      "session_not_observed"
+    ]
+  },
+  {
+    "name": "BSI-CIPHER13-LIST pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-CIPHER13-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 4868
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-CIPHER13-LIST fail",
+    "pack": "bsi-2026",
+    "rule": "BSI-CIPHER13-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 4869
+    },
+    "expected": [
+      "not_listed",
+      "not_in_cited_table"
+    ]
+  },
+  {
+    "name": "BSI-CIPHER13-LIST missing",
+    "pack": "bsi-2026",
+    "rule": "BSI-CIPHER13-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [],
+      "cipher_id": 4868
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-CIPHER13-LIST missing field",
+    "pack": "bsi-2026",
+    "rule": "BSI-CIPHER13-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": null
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-CIPHER13-LIST absent session",
+    "pack": "bsi-2026",
+    "rule": "BSI-CIPHER13-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": false,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 4868
+    },
+    "expected": [
+      "unknown",
+      "session_not_observed"
+    ]
+  },
+  {
+    "name": "BSI-GROUP12-LIST pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-GROUP12-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "key_exchange": "ECDHE",
+      "group_id": 26
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-GROUP12-LIST fail",
+    "pack": "bsi-2026",
+    "rule": "BSI-GROUP12-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "key_exchange": "ECDHE",
+      "group_id": 31
+    },
+    "expected": [
+      "not_listed",
+      "not_in_cited_table"
+    ]
+  },
+  {
+    "name": "BSI-GROUP12-LIST missing",
+    "pack": "bsi-2026",
+    "rule": "BSI-GROUP12-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [],
+      "key_exchange": "ECDHE",
+      "group_id": 26
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-GROUP12-LIST missing field",
+    "pack": "bsi-2026",
+    "rule": "BSI-GROUP12-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "key_exchange": "ECDHE",
+      "group_id": null
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-GROUP12-LIST absent session",
+    "pack": "bsi-2026",
+    "rule": "BSI-GROUP12-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": false,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "key_exchange": "ECDHE",
+      "group_id": 26
+    },
+    "expected": [
+      "unknown",
+      "session_not_observed"
+    ]
+  },
+  {
+    "name": "BSI-GROUP13-LIST pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-GROUP13-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "key_exchange": "ECDHE",
+      "group_id": 31
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-GROUP13-LIST fail",
+    "pack": "bsi-2026",
+    "rule": "BSI-GROUP13-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "key_exchange": "ECDHE",
+      "group_id": 26
+    },
+    "expected": [
+      "not_listed",
+      "not_in_cited_table"
+    ]
+  },
+  {
+    "name": "BSI-GROUP13-LIST missing",
+    "pack": "bsi-2026",
+    "rule": "BSI-GROUP13-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [],
+      "key_exchange": "ECDHE",
+      "group_id": 31
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-GROUP13-LIST missing field",
+    "pack": "bsi-2026",
+    "rule": "BSI-GROUP13-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "key_exchange": "ECDHE",
+      "group_id": null
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-GROUP13-LIST absent session",
+    "pack": "bsi-2026",
+    "rule": "BSI-GROUP13-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": false,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "key_exchange": "ECDHE",
+      "group_id": 31
+    },
+    "expected": [
+      "unknown",
+      "session_not_observed"
+    ]
+  },
+  {
+    "name": "BSI-RSA-MINIMUM pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-RSA-MINIMUM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "certificate_key_algorithm": "RSA",
+      "certificate_key_bits": 3000
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-RSA-MINIMUM fail",
+    "pack": "bsi-2026",
+    "rule": "BSI-RSA-MINIMUM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "certificate_key_algorithm": "RSA",
+      "certificate_key_bits": 2999
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "BSI-RSA-MINIMUM missing",
+    "pack": "bsi-2026",
+    "rule": "BSI-RSA-MINIMUM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [],
+      "certificate_key_algorithm": "RSA",
+      "certificate_key_bits": 3000
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-RSA-MINIMUM missing field",
+    "pack": "bsi-2026",
+    "rule": "BSI-RSA-MINIMUM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "certificate_key_algorithm": "RSA",
+      "certificate_key_bits": null
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-RSA-MINIMUM absent session",
+    "pack": "bsi-2026",
+    "rule": "BSI-RSA-MINIMUM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": false,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "certificate_key_algorithm": "RSA",
+      "certificate_key_bits": 3000
+    },
+    "expected": [
+      "unknown",
+      "session_not_observed"
+    ]
+  },
+  {
+    "name": "BSI-EMS pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-EMS",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "extended_master_secret": true
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-EMS fail",
+    "pack": "bsi-2026",
+    "rule": "BSI-EMS",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "extended_master_secret": false
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "BSI-EMS missing",
+    "pack": "bsi-2026",
+    "rule": "BSI-EMS",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [],
+      "extended_master_secret": true
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-EMS missing field",
+    "pack": "bsi-2026",
+    "rule": "BSI-EMS",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "extended_master_secret": null
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-EMS absent session",
+    "pack": "bsi-2026",
+    "rule": "BSI-EMS",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": false,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "extended_master_secret": true
+    },
+    "expected": [
+      "unknown",
+      "session_not_observed"
+    ]
+  },
+  {
+    "name": "BSI-TRUNCATED-HMAC pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-TRUNCATED-HMAC",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "truncated_hmac": false
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-TRUNCATED-HMAC fail",
+    "pack": "bsi-2026",
+    "rule": "BSI-TRUNCATED-HMAC",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "truncated_hmac": true
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "BSI-TRUNCATED-HMAC missing",
+    "pack": "bsi-2026",
+    "rule": "BSI-TRUNCATED-HMAC",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [],
+      "truncated_hmac": false
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-TRUNCATED-HMAC missing field",
+    "pack": "bsi-2026",
+    "rule": "BSI-TRUNCATED-HMAC",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "truncated_hmac": null
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-TRUNCATED-HMAC absent session",
+    "pack": "bsi-2026",
+    "rule": "BSI-TRUNCATED-HMAC",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": false,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "truncated_hmac": false
+    },
+    "expected": [
+      "unknown",
+      "session_not_observed"
+    ]
+  },
+  {
+    "name": "BSI-COMPRESSION-CONDITIONAL pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-COMPRESSION-CONDITIONAL",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "plaintext_injection_prevented": false,
+      "compression_method": 0
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-COMPRESSION-CONDITIONAL fail",
+    "pack": "bsi-2026",
+    "rule": "BSI-COMPRESSION-CONDITIONAL",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "plaintext_injection_prevented": false,
+      "compression_method": 1
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "BSI-COMPRESSION-CONDITIONAL missing",
+    "pack": "bsi-2026",
+    "rule": "BSI-COMPRESSION-CONDITIONAL",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [],
+      "plaintext_injection_prevented": false,
+      "compression_method": 0
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-COMPRESSION-CONDITIONAL missing field",
+    "pack": "bsi-2026",
+    "rule": "BSI-COMPRESSION-CONDITIONAL",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "plaintext_injection_prevented": false,
+      "compression_method": null
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-COMPRESSION-CONDITIONAL absent session",
+    "pack": "bsi-2026",
+    "rule": "BSI-COMPRESSION-CONDITIONAL",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": false,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "plaintext_injection_prevented": false,
+      "compression_method": 0
+    },
+    "expected": [
+      "unknown",
+      "session_not_observed"
+    ]
+  },
+  {
+    "name": "CBC missing EtM",
+    "pack": "bsi-2026",
+    "rule": "BSI-CBC-ETM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 49191
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "GCM does not need EtM",
+    "pack": "bsi-2026",
+    "rule": "BSI-CBC-ETM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 49199
+    },
+    "expected": [
+      "not_applicable",
+      "different_context"
+    ]
+  },
+  {
+    "name": "TLS13 compression NA",
+    "pack": "nist-2019",
+    "rule": "NIST-COMPRESSION",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:session-1"
+      ]
+    },
+    "expected": [
+      "not_applicable",
+      "different_tls_version"
+    ]
+  },
+  {
+    "name": "Static missing exception context",
+    "pack": "bsi-2026",
+    "rule": "BSI-STATIC-FALLBACK",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 49189
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "Missing compression context, null compression meets the criterion either way",
+    "pack": "bsi-2026",
+    "rule": "BSI-COMPRESSION-CONDITIONAL",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "compression_method": 0
+    },
+    "expected": [
+      "pass",
+      "criterion_met_any_context"
+    ]
+  },
+  {
+    "name": "NIST CBC SHA1 is listed",
+    "pack": "nist-2019",
+    "rule": "NIST-CIPHER12-GENERAL-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 49161
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI ffdhe2048 not listed",
+    "pack": "bsi-2026",
+    "rule": "BSI-GROUP13-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "key_exchange": "DHE",
+      "group_id": 256
+    },
+    "expected": [
+      "not_listed",
+      "not_in_cited_table"
+    ]
+  },
+  {
+    "name": "DHE boundary 2029-12-31T23:59:59Z",
+    "pack": "bsi-2026",
+    "rule": "BSI-CIPHER12-LIST",
+    "observation": {
+      "observed_at": "2029-12-31T23:59:59Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "authentication": "certificate",
+      "cipher_id": 158
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "DHE boundary 2030-01-01T00:00:00Z",
+    "pack": "bsi-2026",
+    "rule": "BSI-CIPHER12-LIST",
+    "observation": {
+      "observed_at": "2030-01-01T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "authentication": "certificate",
+      "cipher_id": 158
+    },
+    "expected": [
+      "fail",
+      "recommendation_expired"
+    ]
+  },
+  {
+    "name": "TLS12 expiration",
+    "pack": "bsi-2026",
+    "rule": "BSI-VERSION-SESSION",
+    "observation": {
+      "observed_at": "2032-01-01T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ]
+    },
+    "expected": [
+      "fail",
+      "recommendation_expired"
+    ]
+  },
+  {
+    "name": "Plus horizon not forever",
+    "pack": "bsi-2026",
+    "rule": "BSI-CIPHER13-LIST",
+    "observation": {
+      "observed_at": "2033-01-01T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 4865
+    },
+    "expected": [
+      "unknown",
+      "edition_horizon_exceeded"
+    ]
+  },
+  {
+    "name": "Before BSI edition",
+    "pack": "bsi-2026",
+    "rule": "BSI-VERSION-SESSION",
+    "observation": {
+      "observed_at": "2025-12-31T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "before_edition"
+    ]
+  },
+  {
+    "name": "Timezone required",
+    "pack": "bsi-2026",
+    "rule": "BSI-VERSION-SESSION",
+    "observation": {
+      "observed_at": "2026-10-29",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "observed_at_invalid"
+    ]
+  },
+  {
+    "name": "Boolean is not cipher integer",
+    "pack": "nist-2019",
+    "rule": "NIST-CIPHER13-LIST",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": true
+    },
+    "expected": [
+      "unknown",
+      "evidence_invalid"
+    ]
+  },
+  {
+    "name": "String is not boolean",
+    "pack": "bsi-2026",
+    "rule": "BSI-EMS",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "extended_master_secret": "true"
+    },
+    "expected": [
+      "unknown",
+      "evidence_invalid"
+    ]
+  },
+  {
+    "name": "No inferred PFS exception",
+    "pack": "bsi-2026",
+    "rule": "BSI-STATIC-FALLBACK",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 49189,
+      "pfs_unavailable": null
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-CBC-ETM applicability boundary -1",
+    "pack": "bsi-2026",
+    "rule": "BSI-CBC-ETM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:regression"
+      ],
+      "cipher_id": -1
+    },
+    "expected": [
+      "unknown",
+      "applicability_invalid"
+    ]
+  },
+  {
+    "name": "BSI-CBC-ETM applicability boundary 65536",
+    "pack": "bsi-2026",
+    "rule": "BSI-CBC-ETM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:regression"
+      ],
+      "cipher_id": 65536
+    },
+    "expected": [
+      "unknown",
+      "applicability_invalid"
+    ]
+  },
+  {
+    "name": "BSI-CBC-ETM applicability boundary True",
+    "pack": "bsi-2026",
+    "rule": "BSI-CBC-ETM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:regression"
+      ],
+      "cipher_id": true
+    },
+    "expected": [
+      "unknown",
+      "applicability_invalid"
+    ]
+  },
+  {
+    "name": "BSI-CBC-ETM applicability boundary 0",
+    "pack": "bsi-2026",
+    "rule": "BSI-CBC-ETM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:regression"
+      ],
+      "cipher_id": 0
+    },
+    "expected": [
+      "not_applicable",
+      "different_context"
+    ]
+  },
+  {
+    "name": "BSI-CBC-ETM applicability boundary 65535",
+    "pack": "bsi-2026",
+    "rule": "BSI-CBC-ETM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:regression"
+      ],
+      "cipher_id": 65535
+    },
+    "expected": [
+      "not_applicable",
+      "different_context"
+    ]
+  },
+  {
+    "name": "BSI-STATIC-FALLBACK applicability boundary -1",
+    "pack": "bsi-2026",
+    "rule": "BSI-STATIC-FALLBACK",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:regression"
+      ],
+      "cipher_id": -1
+    },
+    "expected": [
+      "unknown",
+      "applicability_invalid"
+    ]
+  },
+  {
+    "name": "BSI-STATIC-FALLBACK applicability boundary 65536",
+    "pack": "bsi-2026",
+    "rule": "BSI-STATIC-FALLBACK",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:regression"
+      ],
+      "cipher_id": 65536
+    },
+    "expected": [
+      "unknown",
+      "applicability_invalid"
+    ]
+  },
+  {
+    "name": "BSI-STATIC-FALLBACK applicability boundary True",
+    "pack": "bsi-2026",
+    "rule": "BSI-STATIC-FALLBACK",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:regression"
+      ],
+      "cipher_id": true
+    },
+    "expected": [
+      "unknown",
+      "applicability_invalid"
+    ]
+  },
+  {
+    "name": "BSI-STATIC-FALLBACK applicability boundary 0",
+    "pack": "bsi-2026",
+    "rule": "BSI-STATIC-FALLBACK",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:regression"
+      ],
+      "cipher_id": 0
+    },
+    "expected": [
+      "not_applicable",
+      "different_context"
+    ]
+  },
+  {
+    "name": "BSI-STATIC-FALLBACK applicability boundary 65535",
+    "pack": "bsi-2026",
+    "rule": "BSI-STATIC-FALLBACK",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:regression"
+      ],
+      "cipher_id": 65535
+    },
+    "expected": [
+      "not_applicable",
+      "different_context"
+    ]
+  },
+  {
+    "name": "RSA horizon 2032-12-31T23:59:59Z",
+    "pack": "bsi-2026",
+    "rule": "BSI-RSA-MINIMUM",
+    "observation": {
+      "observed_at": "2032-12-31T23:59:59Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:regression"
+      ],
+      "certificate_key_algorithm": "RSA",
+      "certificate_key_bits": 3072
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "RSA horizon 2033-01-01T00:00:00Z",
+    "pack": "bsi-2026",
+    "rule": "BSI-RSA-MINIMUM",
+    "observation": {
+      "observed_at": "2033-01-01T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:regression"
+      ],
+      "certificate_key_algorithm": "RSA",
+      "certificate_key_bits": 3072
+    },
+    "expected": [
+      "unknown",
+      "edition_horizon_exceeded"
+    ]
+  },
+  {
+    "name": "RSA horizon 2040-01-01T00:00:00Z",
+    "pack": "bsi-2026",
+    "rule": "BSI-RSA-MINIMUM",
+    "observation": {
+      "observed_at": "2040-01-01T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:regression"
+      ],
+      "certificate_key_algorithm": "RSA",
+      "certificate_key_bits": 3072
+    },
+    "expected": [
+      "unknown",
+      "edition_horizon_exceeded"
+    ]
+  },
+  {
+    "name": "RSA horizon 2033-01-01T00:30:00+01:00",
+    "pack": "bsi-2026",
+    "rule": "BSI-RSA-MINIMUM",
+    "observation": {
+      "observed_at": "2033-01-01T00:30:00+01:00",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:regression"
+      ],
+      "certificate_key_algorithm": "RSA",
+      "certificate_key_bits": 3072
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-CBC-ETM adapter field unavailable",
+    "pack": "bsi-2026",
+    "rule": "BSI-CBC-ETM",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "cipher_id": 49191
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-EMS adapter field unavailable",
+    "pack": "bsi-2026",
+    "rule": "BSI-EMS",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-TRUNCATED-HMAC adapter field unavailable",
+    "pack": "bsi-2026",
+    "rule": "BSI-TRUNCATED-HMAC",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-COMPRESSION-CONDITIONAL adapter field unavailable",
+    "pack": "bsi-2026",
+    "rule": "BSI-COMPRESSION-CONDITIONAL",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "plaintext_injection_prevented": false
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-NO-NULL-ANON pass",
+    "pack": "nist-2019",
+    "rule": "NIST-NO-NULL-ANON",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "accepts_null_or_anon": false
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-NO-NULL-ANON fail",
+    "pack": "nist-2019",
+    "rule": "NIST-NO-NULL-ANON",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "accepts_null_or_anon": true
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-NO-NULL-ANON unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-NO-NULL-ANON",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-NO-3DES pass",
+    "pack": "nist-2019",
+    "rule": "NIST-NO-3DES",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "accepts_3des": false
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-NO-3DES fail",
+    "pack": "nist-2019",
+    "rule": "NIST-NO-3DES",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "accepts_3des": true
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-NO-3DES unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-NO-3DES",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-NO-SSL pass",
+    "pack": "nist-2019",
+    "rule": "NIST-NO-SSL",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "accepts_ssl": false
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-NO-SSL fail",
+    "pack": "nist-2019",
+    "rule": "NIST-NO-SSL",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "accepts_ssl": true
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-NO-SSL unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-NO-SSL",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-TLS13-SUPPORTED pass",
+    "pack": "nist-2019",
+    "rule": "NIST-TLS13-SUPPORTED",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "tls13_supported": true
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-TLS13-SUPPORTED fail",
+    "pack": "nist-2019",
+    "rule": "NIST-TLS13-SUPPORTED",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "tls13_supported": false
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-TLS13-SUPPORTED unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-TLS13-SUPPORTED",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-GOVONLY-NO-TLS10 pass",
+    "pack": "nist-2019",
+    "rule": "NIST-GOVONLY-NO-TLS10",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "audience": "government-only",
+      "accepts_tls10": false
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-GOVONLY-NO-TLS10 fail",
+    "pack": "nist-2019",
+    "rule": "NIST-GOVONLY-NO-TLS10",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "audience": "government-only",
+      "accepts_tls10": true
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-GOVONLY-NO-TLS10 unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-GOVONLY-NO-TLS10",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "audience": "government-only"
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-GOVONLY-NO-TLS11 pass",
+    "pack": "nist-2019",
+    "rule": "NIST-GOVONLY-NO-TLS11",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "audience": "government-only",
+      "accepts_tls11": false
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-GOVONLY-NO-TLS11 fail",
+    "pack": "nist-2019",
+    "rule": "NIST-GOVONLY-NO-TLS11",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "audience": "government-only",
+      "accepts_tls11": true
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-GOVONLY-NO-TLS11 unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-GOVONLY-NO-TLS11",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "audience": "government-only"
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-RSA-KEX-D1 pass",
+    "pack": "nist-2019",
+    "rule": "NIST-RSA-KEX-D1",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "key_exchange": "RSA",
+      "cipher_id": 49308
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-RSA-KEX-D1 fail",
+    "pack": "nist-2019",
+    "rule": "NIST-RSA-KEX-D1",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "key_exchange": "RSA",
+      "cipher_id": 65000
+    },
+    "expected": [
+      "fail",
+      "not_in_cited_table"
+    ]
+  },
+  {
+    "name": "NIST-RSA-KEX-D1 unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-RSA-KEX-D1",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "key_exchange": "RSA"
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-ETM-CBC pass",
+    "pack": "nist-2019",
+    "rule": "NIST-ETM-CBC",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "cipher_id": 49187,
+      "encrypt_then_mac": true
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-ETM-CBC fail",
+    "pack": "nist-2019",
+    "rule": "NIST-ETM-CBC",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "cipher_id": 49187,
+      "encrypt_then_mac": false
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-ETM-CBC unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-ETM-CBC",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "cipher_id": 49187
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-EMS pass",
+    "pack": "nist-2019",
+    "rule": "NIST-EMS",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "extended_master_secret": true
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-EMS fail",
+    "pack": "nist-2019",
+    "rule": "NIST-EMS",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "extended_master_secret": false
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-EMS unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-EMS",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-RENEG-INFO pass",
+    "pack": "nist-2019",
+    "rule": "NIST-RENEG-INFO",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "secure_renegotiation": true
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-RENEG-INFO fail",
+    "pack": "nist-2019",
+    "rule": "NIST-RENEG-INFO",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "secure_renegotiation": false
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-RENEG-INFO unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-RENEG-INFO",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-OCSP-STAPLING pass",
+    "pack": "nist-2019",
+    "rule": "NIST-OCSP-STAPLING",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_aia_ocsp_present": true,
+      "ocsp_stapled": true
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-OCSP-STAPLING fail",
+    "pack": "nist-2019",
+    "rule": "NIST-OCSP-STAPLING",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_aia_ocsp_present": true,
+      "ocsp_stapled": false
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-OCSP-STAPLING unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-OCSP-STAPLING",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_aia_ocsp_present": true
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-FALLBACK-SCSV pass",
+    "pack": "nist-2019",
+    "rule": "NIST-FALLBACK-SCSV",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "accepts_tls_below_12": true,
+      "tls13_supported": false,
+      "fallback_scsv_rejected": true
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-FALLBACK-SCSV fail",
+    "pack": "nist-2019",
+    "rule": "NIST-FALLBACK-SCSV",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "accepts_tls_below_12": true,
+      "tls13_supported": false,
+      "fallback_scsv_rejected": false
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-FALLBACK-SCSV unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-FALLBACK-SCSV",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "accepts_tls_below_12": true,
+      "tls13_supported": false
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-EC-P256-P384 pass",
+    "pack": "nist-2019",
+    "rule": "NIST-EC-P256-P384",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "accepts_ec_suites": true,
+      "supports_p256_or_p384": true
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-EC-P256-P384 fail",
+    "pack": "nist-2019",
+    "rule": "NIST-EC-P256-P384",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "accepts_ec_suites": true,
+      "supports_p256_or_p384": false
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-EC-P256-P384 unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-EC-P256-P384",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "accepts_ec_suites": true
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-NO-EARLY-DATA pass",
+    "pack": "nist-2019",
+    "rule": "NIST-NO-EARLY-DATA",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "early_data_accepted": false
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-NO-EARLY-DATA fail",
+    "pack": "nist-2019",
+    "rule": "NIST-NO-EARLY-DATA",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "early_data_accepted": true
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-NO-EARLY-DATA unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-NO-EARLY-DATA",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-NO-RAW-PUBLIC-KEY pass",
+    "pack": "nist-2019",
+    "rule": "NIST-NO-RAW-PUBLIC-KEY",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "raw_public_key_accepted": false
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-NO-RAW-PUBLIC-KEY fail",
+    "pack": "nist-2019",
+    "rule": "NIST-NO-RAW-PUBLIC-KEY",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "raw_public_key_accepted": true
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-NO-RAW-PUBLIC-KEY unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-NO-RAW-PUBLIC-KEY",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-CERT-ECDSA-CURVE pass",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-ECDSA-CURVE",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_key_algorithm": "ECDSA",
+      "certificate_curve": "secp256r1"
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-CERT-ECDSA-CURVE fail",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-ECDSA-CURVE",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_key_algorithm": "ECDSA",
+      "certificate_curve": "not-listed"
+    },
+    "expected": [
+      "fail",
+      "not_in_cited_table"
+    ]
+  },
+  {
+    "name": "NIST-CERT-ECDSA-CURVE unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-ECDSA-CURVE",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_key_algorithm": "ECDSA"
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-CERT-CHAIN-HASH pass",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-CHAIN-HASH",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "chain_min_signature_hash_bits": 224
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-CERT-CHAIN-HASH fail",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-CHAIN-HASH",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "chain_min_signature_hash_bits": 223
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-CERT-CHAIN-HASH unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-CHAIN-HASH",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-CERT-AIA-OCSP pass",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-AIA-OCSP",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_aia_ocsp_present": true
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-CERT-AIA-OCSP fail",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-AIA-OCSP",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_aia_ocsp_present": false
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-CERT-AIA-OCSP unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-AIA-OCSP",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-CERT-EKU-SERVERAUTH pass",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-EKU-SERVERAUTH",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_eku_server_auth": true
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-CERT-EKU-SERVERAUTH fail",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-EKU-SERVERAUTH",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_eku_server_auth": false
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-CERT-EKU-SERVERAUTH unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-EKU-SERVERAUTH",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-CERT-NO-ANY-EKU pass",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-NO-ANY-EKU",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_eku_any": false
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-CERT-NO-ANY-EKU fail",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-NO-ANY-EKU",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_eku_any": true
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-CERT-NO-ANY-EKU unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-NO-ANY-EKU",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-CERT-SAN pass",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-SAN",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_san_present": true
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-CERT-SAN fail",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-SAN",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_san_present": false
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-CERT-SAN unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-SAN",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-CERT-VALIDITY-3Y pass",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-VALIDITY-3Y",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_validity_within_3y": true
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-CERT-VALIDITY-3Y fail",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-VALIDITY-3Y",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_validity_within_3y": false
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-CERT-VALIDITY-3Y unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-VALIDITY-3Y",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "NIST-SCT pass",
+    "pack": "nist-2019",
+    "rule": "NIST-SCT",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_publicly_trusted": true,
+      "sct_present": true
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-SCT fail",
+    "pack": "nist-2019",
+    "rule": "NIST-SCT",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_publicly_trusted": true,
+      "sct_present": false
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-SCT unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-SCT",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_publicly_trusted": true
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-NO-SSL pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-NO-SSL",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "accepts_ssl": false
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-NO-SSL fail",
+    "pack": "bsi-2026",
+    "rule": "BSI-NO-SSL",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "accepts_ssl": true
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "BSI-NO-SSL unknown",
+    "pack": "bsi-2026",
+    "rule": "BSI-NO-SSL",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-NO-TLS10 pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-NO-TLS10",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "accepts_tls10": false
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-NO-TLS10 fail",
+    "pack": "bsi-2026",
+    "rule": "BSI-NO-TLS10",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "accepts_tls10": true
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "BSI-NO-TLS10 unknown",
+    "pack": "bsi-2026",
+    "rule": "BSI-NO-TLS10",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-NO-TLS11 pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-NO-TLS11",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "accepts_tls11": false
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-NO-TLS11 fail",
+    "pack": "bsi-2026",
+    "rule": "BSI-NO-TLS11",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "accepts_tls11": true
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "BSI-NO-TLS11 unknown",
+    "pack": "bsi-2026",
+    "rule": "BSI-NO-TLS11",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-TLS13-SUPPORTED pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-TLS13-SUPPORTED",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "tls13_supported": true
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-TLS13-SUPPORTED fail",
+    "pack": "bsi-2026",
+    "rule": "BSI-TLS13-SUPPORTED",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "tls13_supported": false
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "BSI-TLS13-SUPPORTED unknown",
+    "pack": "bsi-2026",
+    "rule": "BSI-TLS13-SUPPORTED",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-SIG12-LIST pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-SIG12-LIST",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "signature_scheme": 1026
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-SIG12-LIST not_listed",
+    "pack": "bsi-2026",
+    "rule": "BSI-SIG12-LIST",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "signature_scheme": 65000
+    },
+    "expected": [
+      "not_listed",
+      "not_in_cited_table"
+    ]
+  },
+  {
+    "name": "BSI-SIG12-LIST unknown",
+    "pack": "bsi-2026",
+    "rule": "BSI-SIG12-LIST",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-SIG13-CERTVERIFY pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-SIG13-CERTVERIFY",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "signature_scheme": 2052
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-SIG13-CERTVERIFY not_listed",
+    "pack": "bsi-2026",
+    "rule": "BSI-SIG13-CERTVERIFY",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "signature_scheme": 65000
+    },
+    "expected": [
+      "not_listed",
+      "not_in_cited_table"
+    ]
+  },
+  {
+    "name": "BSI-SIG13-CERTVERIFY unknown",
+    "pack": "bsi-2026",
+    "rule": "BSI-SIG13-CERTVERIFY",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-CERT-SIG13 pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-CERT-SIG13",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_signature_scheme": 2052
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-CERT-SIG13 not_listed",
+    "pack": "bsi-2026",
+    "rule": "BSI-CERT-SIG13",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_signature_scheme": 65000
+    },
+    "expected": [
+      "not_listed",
+      "not_in_cited_table"
+    ]
+  },
+  {
+    "name": "BSI-CERT-SIG13 unknown",
+    "pack": "bsi-2026",
+    "rule": "BSI-CERT-SIG13",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-ECDSA-MINIMUM pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-ECDSA-MINIMUM",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_key_algorithm": "ECDSA",
+      "certificate_key_bits": 250
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-ECDSA-MINIMUM fail",
+    "pack": "bsi-2026",
+    "rule": "BSI-ECDSA-MINIMUM",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_key_algorithm": "ECDSA",
+      "certificate_key_bits": 249
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "BSI-ECDSA-MINIMUM unknown",
+    "pack": "bsi-2026",
+    "rule": "BSI-ECDSA-MINIMUM",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_key_algorithm": "ECDSA"
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-HEARTBEAT pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-HEARTBEAT",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "heartbeat": false
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-HEARTBEAT fail",
+    "pack": "bsi-2026",
+    "rule": "BSI-HEARTBEAT",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "heartbeat": true
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "BSI-HEARTBEAT unknown",
+    "pack": "bsi-2026",
+    "rule": "BSI-HEARTBEAT",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-RENEG-INFO pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-RENEG-INFO",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "secure_renegotiation": true
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-RENEG-INFO fail",
+    "pack": "bsi-2026",
+    "rule": "BSI-RENEG-INFO",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "secure_renegotiation": false
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "BSI-RENEG-INFO unknown",
+    "pack": "bsi-2026",
+    "rule": "BSI-RENEG-INFO",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-CLIENT-RENEG pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-CLIENT-RENEG",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "client_renegotiation_accepted": false
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-CLIENT-RENEG fail",
+    "pack": "bsi-2026",
+    "rule": "BSI-CLIENT-RENEG",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "client_renegotiation_accepted": true
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "BSI-CLIENT-RENEG unknown",
+    "pack": "bsi-2026",
+    "rule": "BSI-CLIENT-RENEG",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-NO-EARLY-DATA pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-NO-EARLY-DATA",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "early_data_accepted": false
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-NO-EARLY-DATA fail",
+    "pack": "bsi-2026",
+    "rule": "BSI-NO-EARLY-DATA",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "early_data_accepted": true
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "BSI-NO-EARLY-DATA unknown",
+    "pack": "bsi-2026",
+    "rule": "BSI-NO-EARLY-DATA",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI-PSK-MODE pass",
+    "pack": "bsi-2026",
+    "rule": "BSI-PSK-MODE",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "resumption_psk_mode": 0
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "BSI-PSK-MODE not_listed",
+    "pack": "bsi-2026",
+    "rule": "BSI-PSK-MODE",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "resumption_psk_mode": 65000
+    },
+    "expected": [
+      "not_listed",
+      "not_in_cited_table"
+    ]
+  },
+  {
+    "name": "BSI-PSK-MODE unknown",
+    "pack": "bsi-2026",
+    "rule": "BSI-PSK-MODE",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
+    "name": "BSI rsa_pkcs1 TLS1.2 expired 2025",
+    "pack": "bsi-2026",
+    "rule": "BSI-SIG12-LIST",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "signature_scheme": 1025
+    },
+    "expected": [
+      "fail",
+      "recommendation_expired"
+    ]
+  },
+  {
+    "name": "BSI dsa after 2029",
+    "pack": "bsi-2026",
+    "rule": "BSI-SIG12-LIST",
+    "observation": {
+      "observed_at": "2030-01-01T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "signature_scheme": 1026
+    },
+    "expected": [
+      "fail",
+      "recommendation_expired"
+    ]
+  },
+  {
+    "name": "BSI TLS1.2 capped at 2031",
+    "pack": "bsi-2026",
+    "rule": "BSI-SIG12-LIST",
+    "observation": {
+      "observed_at": "2032-01-01T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "signature_scheme": 2052
+    },
+    "expected": [
+      "fail",
+      "recommendation_expired"
+    ]
+  },
+  {
+    "name": "BSI x25519 not listed",
+    "pack": "bsi-2026",
+    "rule": "BSI-GROUP12-LIST",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "key_exchange": "ECDHE",
+      "group_id": 29
+    },
+    "expected": [
+      "not_listed",
+      "not_in_cited_table"
+    ]
+  },
+  {
+    "name": "BSI TLS 1.0 still fail",
+    "pack": "bsi-2026",
+    "rule": "BSI-VERSION-SESSION",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.0",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ]
+    },
+    "expected": [
+      "fail",
+      "not_in_cited_table"
+    ]
+  },
+  {
+    "name": "BSI 2032+ horizon",
+    "pack": "bsi-2026",
+    "rule": "BSI-CERT-SIG13",
+    "observation": {
+      "observed_at": "2033-06-01T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "certificate_signature_scheme": 2052
+    },
+    "expected": [
+      "unknown",
+      "edition_horizon_exceeded"
+    ]
+  },
+  {
+    "name": "BSI psk_ke after 2026",
+    "pack": "bsi-2026",
+    "rule": "BSI-PSK-MODE",
+    "observation": {
+      "observed_at": "2027-01-01T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "resumption_psk_mode": 0
+    },
+    "expected": [
+      "fail",
+      "recommendation_expired"
+    ]
+  },
+  {
+    "name": "NIST compression covers TLS 1.0",
+    "pack": "nist-2019",
+    "rule": "NIST-COMPRESSION",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.0",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "compression_method": 1
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST D.1 3DES",
+    "pack": "nist-2019",
+    "rule": "NIST-RSA-KEX-D1",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "key_exchange": "RSA",
+      "cipher_id": 10
+    },
+    "expected": [
+      "fail",
+      "not_in_cited_table"
+    ]
+  },
+  {
+    "name": "NIST ETM GCM not applicable",
+    "pack": "nist-2019",
+    "rule": "NIST-ETM-CBC",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "cipher_id": 49199,
+      "encrypt_then_mac": false
+    },
+    "expected": [
+      "not_applicable",
+      "different_context"
+    ]
+  },
+  {
+    "name": "NIST TLS1.0 public audience not judged",
+    "pack": "nist-2019",
+    "rule": "NIST-GOVONLY-NO-TLS10",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "audience": "citizen-or-business",
+      "accepts_tls10": true
+    },
+    "expected": [
+      "not_applicable",
+      "different_context"
+    ]
+  },
+  {
+    "name": "NIST audience unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-GOVONLY-NO-TLS10",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "accepts_tls10": true
+    },
+    "expected": [
+      "unknown",
+      "applicability_unknown"
+    ]
+  },
+  {
+    "name": "NIST SHA-1 chain",
+    "pack": "nist-2019",
+    "rule": "NIST-CERT-CHAIN-HASH",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:1.1.0"
+      ],
+      "chain_min_signature_hash_bits": 160
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "Missing compression context with DEFLATE stays unknown",
+    "pack": "bsi-2026",
+    "rule": "BSI-COMPRESSION-CONDITIONAL",
+    "observation": {
+      "observed_at": "2026-10-29T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.2",
+      "evidence_refs": [
+        "fixture:session-1"
+      ],
+      "compression_method": 1
+    },
+    "expected": [
+      "unknown",
+      "applicability_unknown"
+    ]
+  }
+]

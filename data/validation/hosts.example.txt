@@ -1,0 +1,1 @@
+# Danh sách tên miền đối chiếu không được công khai. Mỗi dòng một tên miền bạn được phép quét.

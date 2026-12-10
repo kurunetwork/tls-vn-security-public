@@ -1,0 +1,70 @@
+name: tls-vn-security
+x-app: &app
+  image: tls-vn-security:prototype
+  build: .
+  environment: &environment
+    DATABASE_URL: postgresql+psycopg://tls:${POSTGRES_PASSWORD:-tls-local-demo}@db:5432/tls_vn
+    SCAN_MODE: ${SCAN_MODE:-demo}
+  init: true
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: tls
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tls-local-demo}
+      POSTGRES_DB: tls_vn
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tls -d tls_vn"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  migrate:
+    <<: *app
+    command: ["python", "-m", "backend.database", "init"]
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    <<: *app
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+  worker:
+    <<: *app
+    command: ["python", "-m", "backend.worker"]
+    depends_on:
+      api:
+        condition: service_healthy
+    stop_grace_period: 150s
+    restart: unless-stopped
+  dashboard:
+    <<: *app
+    command: ["python", "-m", "streamlit", "run", "dashboard/app.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true", "--browser.gatherUsageStats=false"]
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

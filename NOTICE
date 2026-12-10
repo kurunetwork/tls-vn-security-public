@@ -1,0 +1,8 @@
+tls-vn-security
+Copyright 2026 kurunetwork and tls-vn-security contributors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The NIST SP 800-52r2 and BSI TR-02102-2 documents are not covered by this
+licence. They belong to their publishers; python -m standards.fetch_sources
+downloads them from the publishers' sites and checks the pinned SHA-256.

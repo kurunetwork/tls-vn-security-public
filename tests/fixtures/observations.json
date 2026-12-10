@@ -1,0 +1,44 @@
+[
+  {
+    "id": "fixture-success",
+    "job_id": "fixture-job",
+    "endpoint": {"hostname": "example.vn", "ip": "192.0.2.1", "port": 443, "sni": "example.vn", "scope": "observed_endpoint"},
+    "status": "success",
+    "tool_name": "fixture",
+    "tool_version": "synthetic-1",
+    "parameters": {"timeout_seconds": 30, "probe": "single_handshake"},
+    "started_at": "2026-10-17T00:00:00Z",
+    "finished_at": "2026-10-17T00:00:01Z",
+    "raw": {"handshake": {"version": "TLSv1.3", "cipher": "TLS_AES_128_GCM_SHA256"}},
+    "normalized": {"negotiated_version": "TLSv1.3", "negotiated_cipher": "TLS_AES_128_GCM_SHA256", "supported_versions": null, "supported_ciphers": null, "enumeration_status": "unknown"},
+    "error": null
+  },
+  {
+    "id": "fixture-timeout",
+    "job_id": "fixture-job",
+    "endpoint": {"hostname": "example.vn", "ip": "192.0.2.2", "port": 443, "sni": "example.vn", "scope": "observed_endpoint"},
+    "status": "timeout",
+    "tool_name": "fixture",
+    "tool_version": "synthetic-1",
+    "parameters": {"timeout_seconds": 30, "probe": "single_handshake"},
+    "started_at": "2026-10-17T00:00:00Z",
+    "finished_at": "2026-10-17T00:00:30Z",
+    "raw": {"stdout": "", "stderr": "fixture timeout"},
+    "normalized": {"negotiated_version": null, "negotiated_cipher": null, "supported_versions": null, "supported_ciphers": null, "enumeration_status": "unknown"},
+    "error": {"code": "timeout", "message": "No handshake before timeout"}
+  },
+  {
+    "id": "fixture-partial",
+    "job_id": "fixture-job",
+    "endpoint": {"hostname": "example.vn", "ip": "192.0.2.3", "port": 443, "sni": "example.vn", "scope": "observed_endpoint"},
+    "status": "partial",
+    "tool_name": "fixture",
+    "tool_version": "synthetic-1",
+    "parameters": {"timeout_seconds": 30, "probe": "single_handshake"},
+    "started_at": "2026-10-17T00:00:00Z",
+    "finished_at": "2026-10-17T00:00:01Z",
+    "raw": {"handshake": {"version": "TLSv1.2"}},
+    "normalized": {"negotiated_version": "TLSv1.2", "negotiated_cipher": null, "supported_versions": null, "supported_ciphers": null, "enumeration_status": "unknown"},
+    "error": {"code": "missing_fields", "message": "Cipher not available in fixture output"}
+  }
+]

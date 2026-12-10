@@ -1,0 +1,196 @@
+from collections import Counter
+
+from sqlalchemy import func, null, select
+
+from backend.models import Evaluation, Finding, ScanJob, ScanResult
+from rules.engine import KNOWN, OUT_OF_SCOPE_RULES
+
+RISK_BINS = ("0", "1-19", "20-39", "40-59", "60-79", "80+", "null")
+
+
+def risk_bin(score):
+    if score is None:
+        return "null"
+    index = 0 if score == 0 else min(int(score // 20) + 1, 5)
+    return RISK_BINS[index]
+
+
+def latest_evaluations(mode):
+    ranked = (
+        select(Evaluation.id, Evaluation.result_id, Evaluation.risk_score,
+               func.row_number().over(
+                   partition_by=ScanJob.domain_id,
+                   order_by=(Evaluation.created_at.desc(), Evaluation.id),
+               ).label("position"))
+        .join(ScanResult, ScanResult.id == Evaluation.result_id)
+        .join(ScanJob, ScanJob.id == ScanResult.job_id)
+        .where(func.coalesce(ScanResult.parameters["mode"].as_string(), "live") == mode)
+        .subquery()
+    )
+    return select(ranked.c.id, ranked.c.result_id, ranked.c.risk_score).where(ranked.c.position == 1).cte()
+
+
+def proportion(count, measured):
+    return {"count": count, "measured": measured, "share": count / measured if measured else 0.0}
+
+
+def quantile(sorted_values, fraction):
+    if not sorted_values:
+        return None
+    position = (len(sorted_values) - 1) * fraction
+    lower = int(position)
+    upper = min(lower + 1, len(sorted_values) - 1)
+    return sorted_values[lower] + (position - lower) * (sorted_values[upper] - sorted_values[lower])
+
+
+def statistics_payload(db, mode):
+    latest = latest_evaluations(mode)
+    normalized = ScanResult.normalized
+    coverage = Evaluation.coverage
+    observations = (
+        select(latest.c.risk_score, ScanResult.finished_at,
+               normalized["negotiated_version"].as_string(),
+               normalized[("supported_versions", "TLSv1.3")].as_boolean(),
+               normalized[("supported_versions", "TLSv1")].as_boolean(),
+               coverage["ratio"].as_float(),
+               coverage[("standards", "nist-2019", "status")].as_string(),
+               coverage[("standards", "bsi-2026", "status")].as_string(),
+               null(), null(), null())
+        .join(ScanResult, ScanResult.id == latest.c.result_id)
+        .join(Evaluation, Evaluation.id == latest.c.id)
+    )
+    finding_totals = (
+        select(*[null() for _ in range(8)], Finding.rule_id, Finding.status, func.count())
+        .join(latest, latest.c.id == Finding.evaluation_id)
+        .group_by(Finding.rule_id, Finding.status)
+    )
+
+    findings = {}
+    versions = Counter()
+    tls13 = Counter()
+    tls10 = Counter()
+    nist = Counter()
+    bsi = Counter()
+    scores, coverages, dates = [], [], []
+    # Both branches use the same snapshot and the same set of latest evaluations.
+    for score, date, version, supports13, accepts10, ratio, nist_status, bsi_status, rule, status, count in db.execute(
+        observations.union_all(finding_totals)
+    ):
+        if rule is not None:
+            findings.setdefault(rule, {})[status] = count
+            continue
+        if version:
+            versions[version] += 1
+        tls13[True if version == "TLSv1.3" else supports13] += 1
+        tls10[True if version == "TLSv1" else accepts10] += 1
+        nist[nist_status or "NOT_ASSESSED"] += 1
+        bsi[bsi_status or "NOT_ASSESSED"] += 1
+        dates.append(date)
+        if score is not None:
+            scores.append(score)
+        if ratio is not None:
+            coverages.append(ratio)
+
+    measured = {
+        rule: sum(counts.get(status, 0) for status in ("pass", "fail", "not_listed"))
+        for rule, counts in findings.items()
+    }
+    failures = sorted(
+        ((rule, counts["fail"]) for rule, counts in findings.items() if counts.get("fail")),
+        key=lambda item: (-item[1], item[0]),
+    )
+    hsts = findings.get("rfc6797.hsts", {})
+    hsts_pass = hsts.get("pass", 0)
+    scores.sort()
+    percentiles = {f"p{p}": quantile(scores, p / 100) for p in (25, 50, 75, 90)}
+    histogram = dict.fromkeys(RISK_BINS, 0)
+    histogram["null"] = len(dates) - len(scores)
+    for score in scores:
+        histogram[risk_bin(score)] += 1
+
+    return {
+        "mode": mode,
+        "domains": len(dates),
+        "observed_from": min(dates, default=None),
+        "observed_to": max(dates, default=None),
+        "tls_version": {version: proportion(count, versions.total()) for version, count in sorted(versions.items())},
+        "tls13_supported": proportion(tls13[True], tls13[True] + tls13[False]),
+        "tls10_accepted": proportion(tls10[True], tls10[True] + tls10[False]),
+        "hsts": proportion(hsts_pass, hsts_pass + hsts.get("fail", 0)),
+        "standards": {"nist-2019": nist, "bsi-2026": bsi},
+        "risk_score": {"histogram": histogram, "median": percentiles["p50"], "percentiles": percentiles},
+        "top_failing_rules": [{"rule_id": rule, **proportion(count, measured[rule])} for rule, count in failures[:10]],
+        "rule_measured_counts": measured,
+        "coverage_median": quantile(sorted(coverages), 0.5),
+        "baseline_note": (
+            "Baseline lấy từ bộ thu thập lịch sử với ít trường đo hơn, "
+            "nên nhiều quy tắc chưa đủ dữ liệu."
+        ) if mode == "baseline" else None,
+    }
+
+
+def score_observations(db, evaluations):
+    """Collect coverage of score-bearing rules for each non-null total."""
+    rows = db.execute(
+        select(Evaluation.id, Evaluation.risk_score, Evaluation.risk_model_version,
+               Finding.rule_id, Finding.status, Finding.rule_source["risk_group"].as_string(),
+               Finding.rule_source["risk_weight"].as_integer())
+        .join(evaluations, evaluations.c.id == Evaluation.id)
+        .outerjoin(Finding, Finding.evaluation_id == Evaluation.id)
+        .where(Evaluation.risk_score.is_not(None))
+    )
+    observations = {}
+    for evaluation_id, score, model, rule, status, group, weight in rows:
+        _, _, groups = observations.setdefault(evaluation_id, (score, model, {}))
+        if status in KNOWN and rule not in OUT_OF_SCOPE_RULES and weight != 0:
+            groups.setdefault(group or rule, set()).add(rule)
+    return list(observations.values())
+
+
+def risk_percentile(db, mode, score, result_id=None):
+    dataset = score_observations(db, latest_evaluations(mode))
+    reference = latest_evaluations("live")
+    if result_id is not None:
+        reference = (
+            select(Evaluation.id, Evaluation.risk_score).join(ScanResult)
+            .where(Evaluation.result_id == result_id,
+                   func.coalesce(ScanResult.parameters["mode"].as_string(), "live") == "live")
+            .order_by(Evaluation.created_at.desc(), Evaluation.id).limit(1).cte()
+        )
+    # Legacy clients only send a score. Require compatible coverage for every live match.
+    reference = select(reference.c.id).where(reference.c.risk_score == score).cte()
+    live = score_observations(db, reference)
+    dataset_groups = Counter(group for _, _, groups in dataset for group in groups)
+    live_groups = Counter(group for _, _, groups in live for group in groups)
+    required = {}
+    for _, _, groups in live:
+        for group, rules in groups.items():
+            required.setdefault(group, set()).update(rules)
+    lower_coverage = sorted(group for group, rules in required.items()
+                            if any(not rules.issubset(groups.get(group, ())) for _, _, groups in dataset))
+
+    reason = None
+    if not dataset:
+        reason = "Tập đối chiếu chưa có điểm rủi ro."
+    elif not live or any(not groups for _, _, groups in live):
+        reason = "Chưa xác định được độ phủ nhóm quy tắc của kết quả Live tại điểm này."
+    elif lower_coverage:
+        reason = f"Độ phủ quy tắc của tập {mode} thấp hơn kết quả Live ở các nhóm: {', '.join(lower_coverage)}."
+    elif any(groups != live[0][2] for _, _, groups in dataset + live):
+        reason = f"Tập {mode} và kết quả Live có độ phủ nhóm quy tắc khác nhau."
+    elif any(model != live[0][1] or model is None for _, model, _ in dataset + live):
+        reason = f"Chưa xác nhận được tập {mode} và kết quả Live dùng cùng phiên bản mô hình rủi ro."
+
+    scores = [value for value, _, _ in dataset] if reason is None else []
+    measured = len(scores)
+    return {
+        "mode": mode, "risk_score": score, "measured": measured,
+        "lower": sum(value < score for value in scores) / measured if measured else 0.0,
+        "equal": sum(value == score for value in scores) / measured if measured else 0.0,
+        "higher": sum(value > score for value in scores) / measured if measured else 0.0,
+        "comparable": reason is None, "reason": reason,
+        "coverage": {"dataset_scored": len(dataset), "live_scored": len(live),
+                     "dataset_groups": dict(sorted(dataset_groups.items())),
+                     "live_groups": dict(sorted(live_groups.items())),
+                     "lower_coverage_groups": lower_coverage},
+    }

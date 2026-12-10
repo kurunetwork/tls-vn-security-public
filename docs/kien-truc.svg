@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 770" width="1200" height="770" font-family="Segoe UI, Arial, sans-serif">
+  <title>Kiến trúc hệ thống tls-vn-security</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <style>
+      .box{fill:#fff;stroke:#334155;stroke-width:1.4;rx:8}
+      .db{fill:#eef2ff;stroke:#3730a3;stroke-width:1.6}
+      .h{font-size:14px;font-weight:600;fill:#0f172a}
+      .s{font-size:11.5px;fill:#475569}
+      .l{font-size:11px;fill:#334155}
+      .ln{stroke:#334155;stroke-width:1.4;fill:none;marker-end:url(#a)}
+      .bi{stroke:#334155;stroke-width:1.4;fill:none;marker-end:url(#a);marker-start:url(#a)}
+      .lane{font-size:15px;font-weight:700}
+      .note{font-size:12px;fill:#0f172a}
+    </style>
+  </defs>
+
+  <text x="600" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Kiến trúc hệ thống tls-vn-security</text>
+
+  <!-- Nhánh A -->
+  <rect x="15" y="50" width="1170" height="425" rx="12" fill="#f0f9ff" stroke="#0369a1" stroke-dasharray="6 4"/>
+  <text x="30" y="74" class="lane" fill="#0369a1">Nhánh A: Quét live (lõi chính, chạy bằng Docker Compose)</text>
+
+  <rect class="box" x="40" y="100" width="130" height="70"/>
+  <text x="105" y="130" text-anchor="middle" class="h">Người dùng</text>
+  <text x="105" y="150" text-anchor="middle" class="s">quản trị viên, sinh viên</text>
+
+  <rect class="box" x="210" y="100" width="210" height="70"/>
+  <text x="315" y="126" text-anchor="middle" class="h">Streamlit Dashboard :8501</text>
+  <text x="315" y="145" text-anchor="middle" class="s">Tổng quan · Quét · Thống kê</text>
+  <text x="315" y="160" text-anchor="middle" class="s">Kết quả &amp; báo cáo · Thuật ngữ</text>
+
+  <rect class="box" x="460" y="100" width="220" height="70"/>
+  <text x="570" y="126" text-anchor="middle" class="h">FastAPI REST API :8000</text>
+  <text x="570" y="145" text-anchor="middle" class="s">tạo tác vụ quét, đọc kết quả,</text>
+  <text x="570" y="160" text-anchor="middle" class="s">thống kê, so với baseline</text>
+
+  <rect class="box" x="740" y="100" width="230" height="70"/>
+  <text x="855" y="126" text-anchor="middle" class="h">Báo cáo HTML / CSV / JSON</text>
+  <text x="855" y="145" text-anchor="middle" class="s">kèm đoạn cấu hình Nginx/Apache</text>
+  <text x="855" y="160" text-anchor="middle" class="s">reports/</text>
+
+  <rect class="box" x="210" y="200" width="210" height="46"/>
+  <text x="315" y="220" text-anchor="middle" class="h" font-size="13">scripts/queue_batch.py</text>
+  <text x="315" y="237" text-anchor="middle" class="s">nhập danh sách hàng loạt</text>
+
+  <rect class="db" x="430" y="250" width="280" height="125" rx="10"/>
+  <text x="570" y="275" text-anchor="middle" class="h">PostgreSQL</text>
+  <text x="570" y="296" text-anchor="middle" class="s">domains · scan_jobs (hàng đợi)</text>
+  <text x="570" y="313" text-anchor="middle" class="s">scan_job_events · scan_results</text>
+  <text x="570" y="330" text-anchor="middle" class="s">evaluations · findings</text>
+  <text x="570" y="355" text-anchor="middle" class="l">live và baseline lưu tách nhãn</text>
+
+  <rect class="box" x="760" y="250" width="190" height="110"/>
+  <text x="855" y="276" text-anchor="middle" class="h">Worker × N</text>
+  <text x="855" y="297" text-anchor="middle" class="s">nhận job bằng khóa lạc quan</text>
+  <text x="855" y="313" text-anchor="middle" class="s">(revision), chạy song song</text>
+  <text x="855" y="335" text-anchor="middle" class="s">backend/worker.py</text>
+
+  <rect class="box" x="990" y="250" width="180" height="110"/>
+  <text x="1080" y="276" text-anchor="middle" class="h">Máy quét Python</text>
+  <text x="1080" y="297" text-anchor="middle" class="s">ssl + openssl s_client</text>
+  <text x="1080" y="313" text-anchor="middle" class="s">ClientHello tự dựng</text>
+  <text x="1080" y="329" text-anchor="middle" class="s">cryptography (chứng chỉ)</text>
+  <text x="1080" y="348" text-anchor="middle" class="l">scanner/</text>
+
+  <rect class="box" x="990" y="395" width="180" height="62"/>
+  <text x="1080" y="420" text-anchor="middle" class="h">Máy chủ HTTPS .vn</text>
+  <text x="1080" y="440" text-anchor="middle" class="s">mọi phép đo khóa một IP</text>
+
+  <rect class="box" x="760" y="395" width="190" height="62"/>
+  <text x="855" y="418" text-anchor="middle" class="h">Rule Engine</text>
+  <text x="855" y="436" text-anchor="middle" class="s">55 quy tắc: 28 NIST, 24 BSI</text>
+  <text x="855" y="451" text-anchor="middle" class="s">và 3 của đồ án (RFC 6797)</text>
+
+  <text x="40" y="420" class="note">Lượt quét live 05/12/2026: 6.599 tên miền, 4 worker,</text>
+  <text x="40" y="438" class="note">khoảng 1 giờ 50 phút; trung bình <tspan font-weight="700">31,6 quy tắc</tspan> kết luận được</text>
+  <text x="40" y="456" class="note">trên mỗi tên miền.</text>
+
+  <!-- mũi tên nhánh A -->
+  <path class="ln" d="M170,135 H207"/>
+  <path class="bi" d="M423,135 H457"/>
+  <path class="ln" d="M683,135 H737"/>
+  <path class="ln" d="M420,215 L458,165"/>
+  <path class="bi" d="M570,173 V247"/>
+  <text x="578" y="215" class="l">đọc/ghi</text>
+  <path class="bi" d="M713,300 H757"/>
+  <text x="716" y="292" class="l">job</text>
+  <path class="ln" d="M953,305 H987"/>
+  <path class="bi" d="M1080,363 V392"/>
+  <text x="1088" y="382" class="l">bắt tay TLS, HTTP</text>
+  <path class="ln" d="M855,363 V392"/>
+  <text x="863" y="382" class="l">kết quả đo</text>
+  <path class="ln" d="M757,426 L690,378"/>
+  <text x="596" y="424" class="l">đánh giá, bằng chứng</text>
+
+  <!-- Nhánh B -->
+  <rect x="15" y="495" width="1170" height="262" rx="12" fill="#fffbeb" stroke="#b45309" stroke-dasharray="6 4"/>
+  <text x="30" y="519" class="lane" fill="#b45309">Nhánh B: Baseline lịch sử 05/04/2026 (pipeline Bash cũ, legacy/scripts/)</text>
+
+  <text x="40" y="560" class="note">Nhập vào CSDL với nhãn tool_name = legacy-import,</text>
+  <text x="40" y="578" class="note">status = partial; chỉ dùng để so sánh. Trung bình</text>
+  <text x="40" y="596" class="note"><tspan font-weight="700">3,5 quy tắc</tspan> kết luận được trên mỗi tên miền.</text>
+
+  <rect class="box" x="460" y="545" width="230" height="64"/>
+  <text x="575" y="571" text-anchor="middle" class="h">backend/import_legacy.py</text>
+  <text x="575" y="591" text-anchor="middle" class="s">adapter nhập dữ liệu baseline</text>
+
+  <rect class="box" x="760" y="545" width="300" height="64"/>
+  <text x="910" y="571" text-anchor="middle" class="h">tls_dict.json (6.599 tên miền)</text>
+  <text x="910" y="591" text-anchor="middle" class="s">httpx.json · custom_dict.json</text>
+
+  <rect class="box" x="40" y="655" width="140" height="70"/>
+  <text x="110" y="683" text-anchor="middle" class="h" font-size="13">Danh sách .vn</text>
+  <text x="110" y="702" text-anchor="middle" class="s">dữ liệu thô</text>
+
+  <rect class="box" x="200" y="655" width="140" height="70"/>
+  <text x="270" y="683" text-anchor="middle" class="h" font-size="13">01_filter_vn.sh</text>
+  <text x="270" y="702" text-anchor="middle" class="s">lọc tên miền</text>
+
+  <rect class="box" x="360" y="655" width="140" height="70"/>
+  <text x="430" y="683" text-anchor="middle" class="h" font-size="13">02_zgrab_tls.sh</text>
+  <text x="430" y="702" text-anchor="middle" class="s">zgrab2: 1 lần bắt tay</text>
+
+  <rect class="box" x="520" y="655" width="140" height="70"/>
+  <text x="590" y="683" text-anchor="middle" class="h" font-size="13">03_httpx_layer7.sh</text>
+  <text x="590" y="702" text-anchor="middle" class="s">httpx: HSTS, header</text>
+
+  <rect class="box" x="672" y="655" width="168" height="70"/>
+  <text x="755" y="683" text-anchor="middle" class="h" font-size="11.5">04_custom_openssl_curl.sh</text>
+  <text x="755" y="702" text-anchor="middle" class="s">đo ALPN</text>
+
+  <rect class="box" x="850" y="655" width="140" height="70"/>
+  <text x="920" y="683" text-anchor="middle" class="h" font-size="13">05_final_merge.sh</text>
+  <text x="920" y="702" text-anchor="middle" class="s">gộp JSON</text>
+
+  <!-- mũi tên nhánh B -->
+  <path class="ln" d="M180,690 H197"/>
+  <path class="ln" d="M340,690 H357"/>
+  <path class="ln" d="M500,690 H517"/>
+  <path class="ln" d="M660,690 H669"/>
+  <path class="ln" d="M840,690 H847"/>
+  <path class="ln" d="M920,652 V612"/>
+  <path class="ln" d="M757,577 H693"/>
+  <path class="ln" d="M575,542 V378"/>
+  <text x="583" y="490" class="l">nhập baseline</text>
+</svg>

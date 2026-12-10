@@ -1,0 +1,1189 @@
+{
+  "id": "bsi-2026",
+  "version": "1.1.0-draft",
+  "edition": "TR-02102-2 2026-01",
+  "applicable_from": "2026-01-27",
+  "reviewed_at": "2026-12-03",
+  "review_method": "Four blind AI extractions (Claude, Codex, Antigravity, OpenCode) reconciled by section/page quotes; no independent human review",
+  "coverage": "selected_session_criteria_only",
+  "source": {
+    "url": "https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Publications/TechGuidelines/TG02102/BSI-TR-02102-2.pdf?__blob=publicationFile&v=10",
+    "file": "sources/bsi-tr02102-2.pdf",
+    "sha256": "a7f55c3403d45719287415d2698bf51e629aafe841e2e9867e8afe8749d238e5"
+  },
+  "rules": [
+    {
+      "id": "BSI-VERSION-SESSION",
+      "section": "3.2 Table 2",
+      "page_label": "6",
+      "field": "tls_version",
+      "op": "table",
+      "claim_scope": "Observed version recommendation only; no claim legacy disabled.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "string",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "entries": [
+        {
+          "value": "1.2",
+          "until": "2031-12-31"
+        },
+        {
+          "value": "1.3",
+          "until": "2032-12-31",
+          "open_horizon": true
+        }
+      ],
+      "source_level": "recommended until 2031 (TLS 1.2) / 2032+ (TLS 1.3); TLS 1.0/1.1 not recommended",
+      "audience": "all servers",
+      "matrix": "M05"
+    },
+    {
+      "id": "BSI-CIPHER12-LIST",
+      "section": "3.3.1.1–3.3.1.2 Tables 3–4",
+      "page_label": "7–8",
+      "field": "cipher_id",
+      "op": "table",
+      "claim_scope": "Certificate cipher list/date only; CBC and static-fallback conditions separate; PSK excluded.",
+      "tls_versions": [
+        "1.2"
+      ],
+      "value_type": "integer",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "entries": [
+        {
+          "value": 49187,
+          "name": "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+          "until": "2031-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 49188,
+          "name": "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+          "until": "2031-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 49195,
+          "name": "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+          "until": "2031-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 49196,
+          "name": "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+          "until": "2031-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 49324,
+          "name": "TLS_ECDHE_ECDSA_WITH_AES_128_CCM",
+          "until": "2031-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 49325,
+          "name": "TLS_ECDHE_ECDSA_WITH_AES_256_CCM",
+          "until": "2031-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 49191,
+          "name": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+          "until": "2031-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 49192,
+          "name": "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+          "until": "2031-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 49199,
+          "name": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+          "until": "2031-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 49200,
+          "name": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+          "until": "2031-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 64,
+          "name": "TLS_DHE_DSS_WITH_AES_128_CBC_SHA256",
+          "until": "2029-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 106,
+          "name": "TLS_DHE_DSS_WITH_AES_256_CBC_SHA256",
+          "until": "2029-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 162,
+          "name": "TLS_DHE_DSS_WITH_AES_128_GCM_SHA256",
+          "until": "2029-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 163,
+          "name": "TLS_DHE_DSS_WITH_AES_256_GCM_SHA384",
+          "until": "2029-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 103,
+          "name": "TLS_DHE_RSA_WITH_AES_128_CBC_SHA256",
+          "until": "2029-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 107,
+          "name": "TLS_DHE_RSA_WITH_AES_256_CBC_SHA256",
+          "until": "2029-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 158,
+          "name": "TLS_DHE_RSA_WITH_AES_128_GCM_SHA256",
+          "until": "2029-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 159,
+          "name": "TLS_DHE_RSA_WITH_AES_256_GCM_SHA384",
+          "until": "2029-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 49310,
+          "name": "TLS_DHE_RSA_WITH_AES_128_CCM",
+          "until": "2029-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 49311,
+          "name": "TLS_DHE_RSA_WITH_AES_256_CCM",
+          "until": "2029-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 49189,
+          "name": "TLS_ECDH_ECDSA_WITH_AES_128_CBC_SHA256",
+          "until": "2026-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 49190,
+          "name": "TLS_ECDH_ECDSA_WITH_AES_256_CBC_SHA384",
+          "until": "2026-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 49197,
+          "name": "TLS_ECDH_ECDSA_WITH_AES_128_GCM_SHA256",
+          "until": "2026-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 49198,
+          "name": "TLS_ECDH_ECDSA_WITH_AES_256_GCM_SHA384",
+          "until": "2026-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 49193,
+          "name": "TLS_ECDH_RSA_WITH_AES_128_CBC_SHA256",
+          "until": "2026-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 49194,
+          "name": "TLS_ECDH_RSA_WITH_AES_256_CBC_SHA384",
+          "until": "2026-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 49201,
+          "name": "TLS_ECDH_RSA_WITH_AES_128_GCM_SHA256",
+          "until": "2026-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 49202,
+          "name": "TLS_ECDH_RSA_WITH_AES_256_GCM_SHA384",
+          "until": "2026-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 62,
+          "name": "TLS_DH_DSS_WITH_AES_128_CBC_SHA256",
+          "until": "2026-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 104,
+          "name": "TLS_DH_DSS_WITH_AES_256_CBC_SHA256",
+          "until": "2026-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 164,
+          "name": "TLS_DH_DSS_WITH_AES_128_GCM_SHA256",
+          "until": "2026-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 165,
+          "name": "TLS_DH_DSS_WITH_AES_256_GCM_SHA384",
+          "until": "2026-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 63,
+          "name": "TLS_DH_RSA_WITH_AES_128_CBC_SHA256",
+          "until": "2026-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 105,
+          "name": "TLS_DH_RSA_WITH_AES_256_CBC_SHA256",
+          "until": "2026-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 160,
+          "name": "TLS_DH_RSA_WITH_AES_128_GCM_SHA256",
+          "until": "2026-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 161,
+          "name": "TLS_DH_RSA_WITH_AES_256_GCM_SHA384",
+          "until": "2026-12-31",
+          "open_horizon": false
+        }
+      ],
+      "max_value": 65535,
+      "applies_when": {
+        "authentication": [
+          "certificate"
+        ]
+      },
+      "source_level": "recommended (Table 3); can also be used if PFS not possible (Table 4)",
+      "audience": "all servers",
+      "matrix": "M11,M12",
+      "unlisted_result": "not_listed"
+    },
+    {
+      "id": "BSI-CBC-ETM",
+      "section": "3.3.1.1 note; 3.3.4.5",
+      "page_label": "8,11",
+      "field": "encrypt_then_mac",
+      "op": "equals",
+      "claim_scope": "CBC session negotiates Encrypt-then-MAC.",
+      "tls_versions": [
+        "1.2"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "expected": true,
+      "applies_when": {
+        "cipher_id": [
+          49187,
+          49188,
+          49191,
+          49192,
+          64,
+          106,
+          103,
+          107,
+          49189,
+          49190,
+          49193,
+          49194,
+          62,
+          104,
+          63,
+          105
+        ]
+      },
+      "source_level": "recommended only in conjunction with Encrypt-then-MAC",
+      "audience": "if CBC is used",
+      "matrix": "M13"
+    },
+    {
+      "id": "BSI-STATIC-FALLBACK",
+      "section": "3.3.1.2",
+      "page_label": "8",
+      "field": "pfs_unavailable",
+      "op": "equals",
+      "claim_scope": "Static fallback eligibility requires operator context; cannot infer from handshake.",
+      "tls_versions": [
+        "1.2"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "expected": true,
+      "applies_when": {
+        "cipher_id": [
+          49189,
+          49190,
+          49197,
+          49198,
+          49193,
+          49194,
+          49201,
+          49202,
+          62,
+          104,
+          164,
+          165,
+          63,
+          105,
+          160,
+          161
+        ]
+      },
+      "source_level": "can also be used if PFS not possible",
+      "audience": "if static (EC)DH is used",
+      "matrix": "M12"
+    },
+    {
+      "id": "BSI-CIPHER13-LIST",
+      "section": "3.4.4 Table 13",
+      "page_label": "14",
+      "field": "cipher_id",
+      "op": "table",
+      "claim_scope": "Observed TLS 1.3 cipher list/date only.",
+      "tls_versions": [
+        "1.3"
+      ],
+      "value_type": "integer",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "entries": [
+        {
+          "value": 4865,
+          "name": "TLS_AES_128_GCM_SHA256",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 4866,
+          "name": "TLS_AES_256_GCM_SHA384",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 4868,
+          "name": "TLS_AES_128_CCM_SHA256",
+          "until": "2032-12-31",
+          "open_horizon": true
+        }
+      ],
+      "max_value": 65535,
+      "source_level": "recommended",
+      "audience": "all servers",
+      "matrix": "M16",
+      "unlisted_result": "not_listed"
+    },
+    {
+      "id": "BSI-GROUP12-LIST",
+      "section": "3.3.2 Table 6",
+      "page_label": "9",
+      "field": "group_id",
+      "op": "table",
+      "claim_scope": "Named-group list/date only; curve preference and domain parameters separate.",
+      "tls_versions": [
+        "1.2"
+      ],
+      "value_type": "integer",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "entries": [
+        {
+          "value": 23,
+          "until": "2031-12-31"
+        },
+        {
+          "value": 24,
+          "until": "2031-12-31"
+        },
+        {
+          "value": 25,
+          "until": "2031-12-31"
+        },
+        {
+          "value": 26,
+          "until": "2031-12-31"
+        },
+        {
+          "value": 27,
+          "until": "2031-12-31"
+        },
+        {
+          "value": 28,
+          "until": "2031-12-31"
+        },
+        {
+          "value": 257,
+          "until": "2029-12-31"
+        },
+        {
+          "value": 258,
+          "until": "2029-12-31"
+        }
+      ],
+      "max_value": 65535,
+      "applies_when": {
+        "key_exchange": [
+          "ECDHE",
+          "DHE"
+        ]
+      },
+      "source_level": "recommended",
+      "audience": "all servers",
+      "matrix": "M19",
+      "unlisted_result": "not_listed"
+    },
+    {
+      "id": "BSI-GROUP13-LIST",
+      "section": "3.4.2 Table 10",
+      "page_label": "12–13",
+      "field": "group_id",
+      "op": "table",
+      "claim_scope": "Named-group list/date only; curve preference and domain parameters separate.",
+      "tls_versions": [
+        "1.3"
+      ],
+      "value_type": "integer",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "entries": [
+        {
+          "value": 23,
+          "until": "2031-12-31"
+        },
+        {
+          "value": 24,
+          "until": "2031-12-31"
+        },
+        {
+          "value": 25,
+          "until": "2031-12-31"
+        },
+        {
+          "value": 31,
+          "until": "2031-12-31"
+        },
+        {
+          "value": 32,
+          "until": "2031-12-31"
+        },
+        {
+          "value": 33,
+          "until": "2031-12-31"
+        },
+        {
+          "value": 257,
+          "until": "2031-12-31"
+        },
+        {
+          "value": 258,
+          "until": "2031-12-31"
+        }
+      ],
+      "max_value": 65535,
+      "applies_when": {
+        "key_exchange": [
+          "ECDHE",
+          "DHE"
+        ]
+      },
+      "source_level": "recommended",
+      "audience": "all servers",
+      "matrix": "M20",
+      "unlisted_result": "not_listed"
+    },
+    {
+      "id": "BSI-RSA-MINIMUM",
+      "section": "3.6.1 Table 14",
+      "page_label": "15",
+      "field": "certificate_key_bits",
+      "op": "minimum",
+      "claim_scope": "RSA key-size lower bound only, not signature approval.",
+      "tls_versions": [
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "integer",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "minimum": 3000,
+      "until": "2032-12-31",
+      "open_horizon": true,
+      "applies_when": {
+        "certificate_key_algorithm": [
+          "RSA"
+        ]
+      },
+      "source_level": "recommended minimum key length",
+      "audience": "all servers",
+      "matrix": "M34"
+    },
+    {
+      "id": "BSI-EMS",
+      "section": "3.3.4.7",
+      "page_label": "11",
+      "field": "extended_master_secret",
+      "op": "equals",
+      "claim_scope": "Observed TLS 1.2 negotiates EMS.",
+      "tls_versions": [
+        "1.2"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "expected": true,
+      "source_level": "recommended",
+      "audience": "all servers",
+      "matrix": "M38"
+    },
+    {
+      "id": "BSI-TRUNCATED-HMAC",
+      "section": "3.3.4.2",
+      "page_label": "10",
+      "field": "truncated_hmac",
+      "op": "equals",
+      "claim_scope": "Observed TLS 1.2 does not negotiate truncated_hmac.",
+      "tls_versions": [
+        "1.2"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "expected": false,
+      "source_level": "SHOULD NOT",
+      "audience": "all servers",
+      "matrix": "M43"
+    },
+    {
+      "id": "BSI-COMPRESSION-CONDITIONAL",
+      "section": "3.3.4.3",
+      "page_label": "10",
+      "field": "compression_method",
+      "op": "equals",
+      "claim_scope": "Null compression when plaintext injection cannot be prevented; explicit context required.",
+      "tls_versions": [
+        "1.2"
+      ],
+      "value_type": "integer",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "expected": 0,
+      "max_value": 255,
+      "applies_when": {
+        "plaintext_injection_prevented": [
+          false
+        ]
+      },
+      "source_level": "not recommended if plaintext injection cannot be prevented",
+      "audience": "all servers",
+      "matrix": "M49"
+    },
+    {
+      "id": "BSI-NO-SSL",
+      "section": "3.2",
+      "page_label": "6",
+      "field": "accepts_ssl",
+      "op": "equals",
+      "claim_scope": "Probe result: SSL v2 and v3 both refused.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "not recommended",
+      "audience": "all servers",
+      "matrix": "M05",
+      "expected": false
+    },
+    {
+      "id": "BSI-NO-TLS10",
+      "section": "3.2",
+      "page_label": "6",
+      "field": "accepts_tls10",
+      "op": "equals",
+      "claim_scope": "Probe result: TLS 1.0 refused.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "not recommended",
+      "audience": "all servers",
+      "matrix": "M05",
+      "expected": false
+    },
+    {
+      "id": "BSI-NO-TLS11",
+      "section": "3.2",
+      "page_label": "6",
+      "field": "accepts_tls11",
+      "op": "equals",
+      "claim_scope": "Probe result: TLS 1.1 refused.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "not recommended",
+      "audience": "all servers",
+      "matrix": "M05",
+      "expected": false
+    },
+    {
+      "id": "BSI-TLS13-SUPPORTED",
+      "section": "3.2",
+      "page_label": "6",
+      "field": "tls13_supported",
+      "op": "equals",
+      "claim_scope": "Probe result: TLS 1.3 available (precondition for 'used in preference').",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHOULD (used in preference)",
+      "audience": "all servers",
+      "matrix": "M05",
+      "expected": true
+    },
+    {
+      "id": "BSI-SIG12-LIST",
+      "section": "3.3.3 Tables 7-8",
+      "page_label": "10",
+      "field": "signature_scheme",
+      "op": "table",
+      "claim_scope": "TLS 1.2 ServerKeyExchange signature scheme in Tables 7x8 (RSA-PSS via Table 11 note, capped 2031).",
+      "tls_versions": [
+        "1.2"
+      ],
+      "value_type": "integer",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "recommended (use up to: rsa 2025, dsa 2029, ecdsa 2031)",
+      "audience": "all servers",
+      "matrix": "M25",
+      "entries": [
+        {
+          "value": 1025,
+          "name": "rsa_pkcs1_sha256",
+          "until": "2025-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 1281,
+          "name": "rsa_pkcs1_sha384",
+          "until": "2025-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 1537,
+          "name": "rsa_pkcs1_sha512",
+          "until": "2025-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 1026,
+          "name": "dsa_sha256",
+          "until": "2029-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 1282,
+          "name": "dsa_sha384",
+          "until": "2029-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 1538,
+          "name": "dsa_sha512",
+          "until": "2029-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 1027,
+          "name": "ecdsa_sha256",
+          "until": "2031-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 1283,
+          "name": "ecdsa_sha384",
+          "until": "2031-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 1539,
+          "name": "ecdsa_sha512",
+          "until": "2031-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 2052,
+          "name": "rsa_pss_rsae_sha256",
+          "until": "2031-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 2053,
+          "name": "rsa_pss_rsae_sha384",
+          "until": "2031-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 2054,
+          "name": "rsa_pss_rsae_sha512",
+          "until": "2031-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 2057,
+          "name": "rsa_pss_pss_sha256",
+          "until": "2031-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 2058,
+          "name": "rsa_pss_pss_sha384",
+          "until": "2031-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 2059,
+          "name": "rsa_pss_pss_sha512",
+          "until": "2031-12-31",
+          "open_horizon": false
+        }
+      ],
+      "unlisted_result": "not_listed"
+    },
+    {
+      "id": "BSI-SIG13-CERTVERIFY",
+      "section": "3.4.3 Table 11",
+      "page_label": "13",
+      "field": "signature_scheme",
+      "op": "table",
+      "claim_scope": "TLS 1.3 server CertificateVerify scheme in Table 11.",
+      "tls_versions": [
+        "1.3"
+      ],
+      "value_type": "integer",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "recommended",
+      "audience": "all servers",
+      "matrix": "M26",
+      "entries": [
+        {
+          "value": 2052,
+          "name": "rsa_pss_rsae_sha256",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 2053,
+          "name": "rsa_pss_rsae_sha384",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 2054,
+          "name": "rsa_pss_rsae_sha512",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 2057,
+          "name": "rsa_pss_pss_sha256",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 2058,
+          "name": "rsa_pss_pss_sha384",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 2059,
+          "name": "rsa_pss_pss_sha512",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 1027,
+          "name": "ecdsa_secp256r1_sha256",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 1283,
+          "name": "ecdsa_secp384r1_sha384",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 1539,
+          "name": "ecdsa_secp521r1_sha512",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 2074,
+          "name": "ecdsa_brainpoolP256r1tls13_sha256",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 2075,
+          "name": "ecdsa_brainpoolP384r1tls13_sha384",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 2076,
+          "name": "ecdsa_brainpoolP512r1tls13_sha512",
+          "until": "2032-12-31",
+          "open_horizon": true
+        }
+      ],
+      "unlisted_result": "not_listed"
+    },
+    {
+      "id": "BSI-CERT-SIG13",
+      "section": "3.4.3 Table 12",
+      "page_label": "13-14",
+      "field": "certificate_signature_scheme",
+      "op": "table",
+      "claim_scope": "Leaf certificate signature mapped to a TLS 1.3 scheme code, Table 12.",
+      "tls_versions": [
+        "1.3"
+      ],
+      "value_type": "integer",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "recommended (rsa_pkcs1_* only up to 2025)",
+      "audience": "all servers",
+      "matrix": "M27",
+      "entries": [
+        {
+          "value": 1025,
+          "name": "rsa_pkcs1_sha256",
+          "until": "2025-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 1281,
+          "name": "rsa_pkcs1_sha384",
+          "until": "2025-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 1537,
+          "name": "rsa_pkcs1_sha512",
+          "until": "2025-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 2052,
+          "name": "rsa_pss_rsae_sha256",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 2053,
+          "name": "rsa_pss_rsae_sha384",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 2054,
+          "name": "rsa_pss_rsae_sha512",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 2057,
+          "name": "rsa_pss_pss_sha256",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 2058,
+          "name": "rsa_pss_pss_sha384",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 2059,
+          "name": "rsa_pss_pss_sha512",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 1027,
+          "name": "ecdsa_secp256r1_sha256",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 1283,
+          "name": "ecdsa_secp384r1_sha384",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 1539,
+          "name": "ecdsa_secp521r1_sha512",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 2074,
+          "name": "ecdsa_brainpoolP256r1tls13_sha256",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 2075,
+          "name": "ecdsa_brainpoolP384r1tls13_sha384",
+          "until": "2032-12-31",
+          "open_horizon": true
+        },
+        {
+          "value": 2076,
+          "name": "ecdsa_brainpoolP512r1tls13_sha512",
+          "until": "2032-12-31",
+          "open_horizon": true
+        }
+      ],
+      "unlisted_result": "not_listed"
+    },
+    {
+      "id": "BSI-ECDSA-MINIMUM",
+      "section": "3.6.1 Table 14",
+      "page_label": "15",
+      "field": "certificate_key_bits",
+      "op": "minimum",
+      "claim_scope": "ECDSA leaf key size lower bound only.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "integer",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "recommended minimum key length",
+      "audience": "all servers",
+      "matrix": "M34",
+      "minimum": 250,
+      "until": "2032-12-31",
+      "open_horizon": true,
+      "applies_when": {
+        "certificate_key_algorithm": [
+          "ECDSA"
+        ]
+      }
+    },
+    {
+      "id": "BSI-HEARTBEAT",
+      "section": "3.3.4.6; 3.4.5.1",
+      "page_label": "11,14",
+      "field": "heartbeat",
+      "op": "equals",
+      "claim_scope": "Server does not negotiate the Heartbeat extension.",
+      "tls_versions": [
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "not recommended",
+      "audience": "all servers",
+      "matrix": "M44",
+      "expected": false
+    },
+    {
+      "id": "BSI-RENEG-INFO",
+      "section": "3.3.4.1",
+      "page_label": "10",
+      "field": "secure_renegotiation",
+      "op": "equals",
+      "claim_scope": "Server signals RFC 5746 secure renegotiation.",
+      "tls_versions": [
+        "1.2"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "recommended",
+      "audience": "all servers",
+      "matrix": "M36",
+      "expected": true
+    },
+    {
+      "id": "BSI-CLIENT-RENEG",
+      "section": "3.3.4.1",
+      "page_label": "10",
+      "field": "client_renegotiation_accepted",
+      "op": "equals",
+      "claim_scope": "Client-initiated renegotiation is rejected.",
+      "tls_versions": [
+        "1.2"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHOULD (be rejected)",
+      "audience": "all servers",
+      "matrix": "M36",
+      "expected": false
+    },
+    {
+      "id": "BSI-NO-EARLY-DATA",
+      "section": "3.4.1",
+      "page_label": "12",
+      "field": "early_data_accepted",
+      "op": "equals",
+      "claim_scope": "0-RTT data not accepted.",
+      "tls_versions": [
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "not recommended",
+      "audience": "all servers",
+      "matrix": "M50",
+      "expected": false
+    },
+    {
+      "id": "BSI-PSK-MODE",
+      "section": "3.4.1 Table 9",
+      "page_label": "12",
+      "field": "resumption_psk_mode",
+      "op": "table",
+      "claim_scope": "PSK mode used for an observed TLS 1.3 resumption.",
+      "tls_versions": [
+        "1.3"
+      ],
+      "value_type": "integer",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "recommended (psk_ke until 2026, only special applications; psk_dhe_ke 2032+)",
+      "audience": "all servers",
+      "matrix": "M51",
+      "entries": [
+        {
+          "value": 0,
+          "name": "psk_ke",
+          "until": "2026-12-31",
+          "open_horizon": false
+        },
+        {
+          "value": 1,
+          "name": "psk_dhe_ke",
+          "until": "2032-12-31",
+          "open_horizon": true
+        }
+      ],
+      "unlisted_result": "not_listed"
+    }
+  ],
+  "derived_from": {
+    "pack": "bsi-2026@1.0.1",
+    "matrix": "tls-vn-security/docs/research/requirements-matrix.md v0.1"
+  }
+}

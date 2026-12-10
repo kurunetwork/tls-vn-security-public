@@ -1,0 +1,14 @@
+{
+  "observed_at": "2026-10-29T00:00:00Z",
+  "handshake_success": true,
+  "tls_version": "1.3",
+  "evidence_refs": [
+    "fixture:session-1"
+  ],
+  "cipher_id": 4865,
+  "key_exchange": "ECDHE",
+  "group_id": 23,
+  "certificate_key_algorithm": "RSA",
+  "certificate_key_bits": 2048,
+  "certificate_version": 3
+}

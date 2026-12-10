@@ -1,0 +1,33 @@
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#1E3A8A"
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F172A"
+borderColor = "#E2E8F0"
+dataframeBorderColor = "#E2E8F0"
+dataframeHeaderBackgroundColor = "#F1F5F9"
+dataframeHeaderTextColor = "#0F172A"
+linkColor = "#1E3A8A"
+baseRadius = "0.5rem"
+buttonRadius = "0.5rem"
+baseFontSize = 16
+showSidebarBorder = true
+redColor = "#B91C1C"
+redTextColor = "#B91C1C"
+redBackgroundColor = "#FEE2E2"
+orangeColor = "#92400E"
+orangeTextColor = "#92400E"
+orangeBackgroundColor = "#FEF3C7"
+greenColor = "#166534"
+greenTextColor = "#166534"
+greenBackgroundColor = "#DCFCE7"
+grayColor = "#475569"
+grayTextColor = "#475569"
+grayBackgroundColor = "#F1F5F9"
+violetColor = "#3730A3"
+violetTextColor = "#3730A3"
+violetBackgroundColor = "#E0E7FF"

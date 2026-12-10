@@ -1,0 +1,1027 @@
+{
+  "id": "nist-2019",
+  "version": "1.1.0-draft",
+  "edition": "SP 800-52 Rev.2 (2019-08)",
+  "applicable_from": "2019-08-01",
+  "reviewed_at": "2026-12-03",
+  "review_method": "Four blind AI extractions (Claude, Codex, Antigravity, OpenCode) reconciled by section/page quotes; no independent human review",
+  "coverage": "selected_session_criteria_only",
+  "source": {
+    "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-52r2.pdf?download=1",
+    "file": "sources/nist-sp800-52r2.pdf",
+    "sha256": "f9a4dbb9cc6ac6778bb9f4e6be9272c2f14d113f3ad241a295684ac6bd71f257"
+  },
+  "rules": [
+    {
+      "id": "NIST-CIPHER12-GENERAL-LIST",
+      "section": "3.3.1.1.1–3.3.1.1.5",
+      "page_label": "16–19",
+      "field": "cipher_id",
+      "op": "table",
+      "claim_scope": "General-use list membership ONLY; not complete approval. Appendix C/D assessed separately.",
+      "tls_versions": [
+        "1.2"
+      ],
+      "value_type": "integer",
+      "review_status": "source_checked",
+      "requirement_level": "criterion",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "entries": [
+        {
+          "value": 49195,
+          "name": "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256"
+        },
+        {
+          "value": 49196,
+          "name": "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384"
+        },
+        {
+          "value": 49324,
+          "name": "TLS_ECDHE_ECDSA_WITH_AES_128_CCM"
+        },
+        {
+          "value": 49325,
+          "name": "TLS_ECDHE_ECDSA_WITH_AES_256_CCM"
+        },
+        {
+          "value": 49326,
+          "name": "TLS_ECDHE_ECDSA_WITH_AES_128_CCM_8"
+        },
+        {
+          "value": 49327,
+          "name": "TLS_ECDHE_ECDSA_WITH_AES_256_CCM_8"
+        },
+        {
+          "value": 49187,
+          "name": "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256"
+        },
+        {
+          "value": 49188,
+          "name": "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384"
+        },
+        {
+          "value": 49161,
+          "name": "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA"
+        },
+        {
+          "value": 49162,
+          "name": "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA"
+        },
+        {
+          "value": 49199,
+          "name": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+        },
+        {
+          "value": 49200,
+          "name": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+        },
+        {
+          "value": 158,
+          "name": "TLS_DHE_RSA_WITH_AES_128_GCM_SHA256"
+        },
+        {
+          "value": 159,
+          "name": "TLS_DHE_RSA_WITH_AES_256_GCM_SHA384"
+        },
+        {
+          "value": 49310,
+          "name": "TLS_DHE_RSA_WITH_AES_128_CCM"
+        },
+        {
+          "value": 49311,
+          "name": "TLS_DHE_RSA_WITH_AES_256_CCM"
+        },
+        {
+          "value": 49314,
+          "name": "TLS_DHE_RSA_WITH_AES_128_CCM_8"
+        },
+        {
+          "value": 49315,
+          "name": "TLS_DHE_RSA_WITH_AES_256_CCM_8"
+        },
+        {
+          "value": 49191,
+          "name": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256"
+        },
+        {
+          "value": 49192,
+          "name": "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384"
+        },
+        {
+          "value": 103,
+          "name": "TLS_DHE_RSA_WITH_AES_128_CBC_SHA256"
+        },
+        {
+          "value": 107,
+          "name": "TLS_DHE_RSA_WITH_AES_256_CBC_SHA256"
+        },
+        {
+          "value": 49171,
+          "name": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA"
+        },
+        {
+          "value": 49172,
+          "name": "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA"
+        },
+        {
+          "value": 51,
+          "name": "TLS_DHE_RSA_WITH_AES_128_CBC_SHA"
+        },
+        {
+          "value": 57,
+          "name": "TLS_DHE_RSA_WITH_AES_256_CBC_SHA"
+        },
+        {
+          "value": 162,
+          "name": "TLS_DHE_DSS_WITH_AES_128_GCM_SHA256"
+        },
+        {
+          "value": 163,
+          "name": "TLS_DHE_DSS_WITH_AES_256_GCM_SHA384"
+        },
+        {
+          "value": 64,
+          "name": "TLS_DHE_DSS_WITH_AES_128_CBC_SHA256"
+        },
+        {
+          "value": 106,
+          "name": "TLS_DHE_DSS_WITH_AES_256_CBC_SHA256"
+        },
+        {
+          "value": 50,
+          "name": "TLS_DHE_DSS_WITH_AES_128_CBC_SHA"
+        },
+        {
+          "value": 56,
+          "name": "TLS_DHE_DSS_WITH_AES_256_CBC_SHA"
+        },
+        {
+          "value": 164,
+          "name": "TLS_DH_DSS_WITH_AES_128_GCM_SHA256"
+        },
+        {
+          "value": 165,
+          "name": "TLS_DH_DSS_WITH_AES_256_GCM_SHA384"
+        },
+        {
+          "value": 62,
+          "name": "TLS_DH_DSS_WITH_AES_128_CBC_SHA256"
+        },
+        {
+          "value": 104,
+          "name": "TLS_DH_DSS_WITH_AES_256_CBC_SHA256"
+        },
+        {
+          "value": 48,
+          "name": "TLS_DH_DSS_WITH_AES_128_CBC_SHA"
+        },
+        {
+          "value": 54,
+          "name": "TLS_DH_DSS_WITH_AES_256_CBC_SHA"
+        },
+        {
+          "value": 160,
+          "name": "TLS_DH_RSA_WITH_AES_128_GCM_SHA256"
+        },
+        {
+          "value": 161,
+          "name": "TLS_DH_RSA_WITH_AES_256_GCM_SHA384"
+        },
+        {
+          "value": 63,
+          "name": "TLS_DH_RSA_WITH_AES_128_CBC_SHA256"
+        },
+        {
+          "value": 105,
+          "name": "TLS_DH_RSA_WITH_AES_256_CBC_SHA256"
+        },
+        {
+          "value": 49,
+          "name": "TLS_DH_RSA_WITH_AES_128_CBC_SHA"
+        },
+        {
+          "value": 55,
+          "name": "TLS_DH_RSA_WITH_AES_256_CBC_SHA"
+        },
+        {
+          "value": 49197,
+          "name": "TLS_ECDH_ECDSA_WITH_AES_128_GCM_SHA256"
+        },
+        {
+          "value": 49198,
+          "name": "TLS_ECDH_ECDSA_WITH_AES_256_GCM_SHA384"
+        },
+        {
+          "value": 49189,
+          "name": "TLS_ECDH_ECDSA_WITH_AES_128_CBC_SHA256"
+        },
+        {
+          "value": 49190,
+          "name": "TLS_ECDH_ECDSA_WITH_AES_256_CBC_SHA384"
+        },
+        {
+          "value": 49156,
+          "name": "TLS_ECDH_ECDSA_WITH_AES_128_CBC_SHA"
+        },
+        {
+          "value": 49157,
+          "name": "TLS_ECDH_ECDSA_WITH_AES_256_CBC_SHA"
+        },
+        {
+          "value": 49201,
+          "name": "TLS_ECDH_RSA_WITH_AES_128_GCM_SHA256"
+        },
+        {
+          "value": 49202,
+          "name": "TLS_ECDH_RSA_WITH_AES_256_GCM_SHA384"
+        },
+        {
+          "value": 49193,
+          "name": "TLS_ECDH_RSA_WITH_AES_128_CBC_SHA256"
+        },
+        {
+          "value": 49194,
+          "name": "TLS_ECDH_RSA_WITH_AES_256_CBC_SHA384"
+        },
+        {
+          "value": 49166,
+          "name": "TLS_ECDH_RSA_WITH_AES_128_CBC_SHA"
+        },
+        {
+          "value": 49167,
+          "name": "TLS_ECDH_RSA_WITH_AES_256_CBC_SHA"
+        }
+      ],
+      "max_value": 65535,
+      "source_level": "MAY (allow-list); suites outside 3.3.1/App. C/App. D SHALL NOT",
+      "audience": "all servers",
+      "matrix": "M07"
+    },
+    {
+      "id": "NIST-CIPHER13-LIST",
+      "section": "3.3.1.2",
+      "page_label": "19",
+      "field": "cipher_id",
+      "op": "table",
+      "claim_scope": "Observed cipher list membership only; not FIPS module certification.",
+      "tls_versions": [
+        "1.3"
+      ],
+      "value_type": "integer",
+      "review_status": "source_checked",
+      "requirement_level": "criterion",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "entries": [
+        {
+          "value": 4865,
+          "name": "TLS_AES_128_GCM_SHA256"
+        },
+        {
+          "value": 4866,
+          "name": "TLS_AES_256_GCM_SHA384"
+        },
+        {
+          "value": 4868,
+          "name": "TLS_AES_128_CCM_SHA256"
+        },
+        {
+          "value": 4869,
+          "name": "TLS_AES_128_CCM_8_SHA256"
+        }
+      ],
+      "max_value": 65535,
+      "source_level": "MAY (allow-list); suites outside lists SHALL NOT",
+      "audience": "all servers",
+      "matrix": "M15"
+    },
+    {
+      "id": "NIST-COMPRESSION",
+      "section": "3.7",
+      "page_label": "32",
+      "field": "compression_method",
+      "op": "equals",
+      "claim_scope": "Observed session uses null compression; no claim other methods disabled.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2"
+      ],
+      "value_type": "integer",
+      "review_status": "source_checked",
+      "requirement_level": "criterion",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "expected": 0,
+      "max_value": 255,
+      "source_level": "SHALL (null enabled, others disabled)",
+      "audience": "all servers",
+      "matrix": "M49"
+    },
+    {
+      "id": "NIST-CERT-VERSION",
+      "section": "3.2.1",
+      "page_label": "10",
+      "field": "certificate_version",
+      "op": "equals",
+      "claim_scope": "Leaf X.509 version only, human version number (not DER).",
+      "tls_versions": [
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "integer",
+      "review_status": "source_checked",
+      "requirement_level": "criterion",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "expected": 3,
+      "max_value": 3,
+      "source_level": "SHALL",
+      "audience": "all servers",
+      "matrix": "M30"
+    },
+    {
+      "id": "NIST-RSA-MINIMUM",
+      "section": "3.2.1 Table 3-1",
+      "page_label": "11",
+      "field": "certificate_key_bits",
+      "op": "minimum",
+      "claim_scope": "RSA modulus lower bound only; approved parameters/lengths separate.",
+      "tls_versions": [
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "integer",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "minimum": 2048,
+      "applies_when": {
+        "certificate_key_algorithm": [
+          "RSA"
+        ]
+      },
+      "source_level": "SHOULD (Table 3-1 profile)",
+      "audience": "servers without agency-specific profile",
+      "matrix": "M31"
+    },
+    {
+      "id": "NIST-NO-NULL-ANON",
+      "section": "2.1",
+      "page_label": "4",
+      "field": "accepts_null_or_anon",
+      "op": "equals",
+      "claim_scope": "Probe result: no NULL-encryption or anonymous suite accepted.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "criterion",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "must (confidentiality and integrity services)",
+      "audience": "all servers",
+      "matrix": "M06",
+      "expected": false
+    },
+    {
+      "id": "NIST-NO-3DES",
+      "section": "3.3.1.1",
+      "page_label": "15",
+      "field": "accepts_3des",
+      "op": "equals",
+      "claim_scope": "Probe result: no 3DES suite accepted.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "criterion",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "no longer allowed",
+      "audience": "all servers",
+      "matrix": "M08",
+      "expected": false
+    },
+    {
+      "id": "NIST-NO-SSL",
+      "section": "3.1",
+      "page_label": "8",
+      "field": "accepts_ssl",
+      "op": "equals",
+      "claim_scope": "Probe result: SSL 2.0 and SSL 3.0 both refused.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "criterion",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHALL NOT",
+      "audience": "government-only; citizen-or-business",
+      "matrix": "M01,M02",
+      "expected": false
+    },
+    {
+      "id": "NIST-TLS13-SUPPORTED",
+      "section": "3.1",
+      "page_label": "8",
+      "field": "tls13_supported",
+      "op": "equals",
+      "claim_scope": "Probe result: a TLS 1.3-only handshake succeeds. SHALL from 2024-01-01.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "criterion",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHALL (from 2024-01-01)",
+      "audience": "all agency servers",
+      "matrix": "M03",
+      "expected": true
+    },
+    {
+      "id": "NIST-GOVONLY-NO-TLS10",
+      "section": "3.1",
+      "page_label": "8",
+      "field": "accepts_tls10",
+      "op": "equals",
+      "claim_scope": "Probe result: TLS 1.0 refused. Only for government-only audience.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "criterion",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHALL NOT",
+      "audience": "government-only",
+      "matrix": "M01",
+      "expected": false,
+      "applies_when": {
+        "audience": [
+          "government-only"
+        ]
+      }
+    },
+    {
+      "id": "NIST-GOVONLY-NO-TLS11",
+      "section": "3.1",
+      "page_label": "8",
+      "field": "accepts_tls11",
+      "op": "equals",
+      "claim_scope": "Probe result: TLS 1.1 refused. Only for government-only audience.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHOULD NOT",
+      "audience": "government-only",
+      "matrix": "M01",
+      "expected": false,
+      "applies_when": {
+        "audience": [
+          "government-only"
+        ]
+      }
+    },
+    {
+      "id": "NIST-RSA-KEX-D1",
+      "section": "D.1",
+      "page_label": "51",
+      "field": "cipher_id",
+      "op": "table",
+      "claim_scope": "RSA key-transport session uses a D.1 suite; whether RSA key transport is needed is not assessed.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2"
+      ],
+      "value_type": "integer",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "not recommended; MAY use only D.1 list when needed",
+      "audience": "all servers",
+      "matrix": "M09",
+      "entries": [
+        {
+          "value": 49308,
+          "name": "TLS_RSA_WITH_AES_128_CCM"
+        },
+        {
+          "value": 49309,
+          "name": "TLS_RSA_WITH_AES_256_CCM"
+        },
+        {
+          "value": 49312,
+          "name": "TLS_RSA_WITH_AES_128_CCM_8"
+        },
+        {
+          "value": 49313,
+          "name": "TLS_RSA_WITH_AES_256_CCM_8"
+        },
+        {
+          "value": 47,
+          "name": "TLS_RSA_WITH_AES_128_CBC_SHA"
+        },
+        {
+          "value": 53,
+          "name": "TLS_RSA_WITH_AES_256_CBC_SHA"
+        },
+        {
+          "value": 60,
+          "name": "TLS_RSA_WITH_AES_128_CBC_SHA256"
+        },
+        {
+          "value": 61,
+          "name": "TLS_RSA_WITH_AES_256_CBC_SHA256"
+        },
+        {
+          "value": 156,
+          "name": "TLS_RSA_WITH_AES_128_GCM_SHA256"
+        },
+        {
+          "value": 157,
+          "name": "TLS_RSA_WITH_AES_256_GCM_SHA384"
+        }
+      ],
+      "applies_when": {
+        "key_exchange": [
+          "RSA"
+        ]
+      }
+    },
+    {
+      "id": "NIST-ETM-CBC",
+      "section": "3.4.2.7",
+      "page_label": "26",
+      "field": "encrypt_then_mac",
+      "op": "equals",
+      "claim_scope": "CBC session negotiates Encrypt-then-MAC.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "criterion",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHALL (if CBC negotiated)",
+      "audience": "if CBC is used",
+      "matrix": "M13",
+      "expected": true,
+      "applies_when": {
+        "cipher_id": [
+          49187,
+          49188,
+          49161,
+          49162,
+          49191,
+          49192,
+          103,
+          107,
+          49171,
+          49172,
+          51,
+          57,
+          64,
+          106,
+          50,
+          56,
+          62,
+          104,
+          48,
+          54,
+          63,
+          105,
+          49,
+          55,
+          49189,
+          49190,
+          49156,
+          49157,
+          49193,
+          49194,
+          49166,
+          49167,
+          47,
+          53,
+          60,
+          61
+        ]
+      }
+    },
+    {
+      "id": "NIST-EMS",
+      "section": "3.4.1.3",
+      "page_label": "23",
+      "field": "extended_master_secret",
+      "op": "equals",
+      "claim_scope": "Session negotiates Extended Master Secret.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "criterion",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHALL",
+      "audience": "all servers",
+      "matrix": "M38",
+      "expected": true
+    },
+    {
+      "id": "NIST-RENEG-INFO",
+      "section": "3.4.1.1",
+      "page_label": "22",
+      "field": "secure_renegotiation",
+      "op": "equals",
+      "claim_scope": "Server signals RFC 5746 secure renegotiation.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "criterion",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHALL",
+      "audience": "all servers",
+      "matrix": "M36",
+      "expected": true
+    },
+    {
+      "id": "NIST-OCSP-STAPLING",
+      "section": "3.4.1.5",
+      "page_label": "23",
+      "field": "ocsp_stapled",
+      "op": "equals",
+      "claim_scope": "Stapled OCSP response returned when status_request is sent and the leaf has an AIA OCSP URL.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "criterion",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHALL (if CA supports OCSP)",
+      "audience": "all servers",
+      "matrix": "M39",
+      "expected": true,
+      "applies_when": {
+        "certificate_aia_ocsp_present": [
+          true
+        ]
+      }
+    },
+    {
+      "id": "NIST-FALLBACK-SCSV",
+      "section": "3.4.2.1",
+      "page_label": "24",
+      "field": "fallback_scsv_rejected",
+      "op": "equals",
+      "claim_scope": "Downgraded ClientHello with TLS_FALLBACK_SCSV is rejected.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "criterion",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHALL (if TLS < 1.2 supported and TLS 1.3 not supported)",
+      "audience": "all servers",
+      "matrix": "M41",
+      "expected": true,
+      "applies_when": {
+        "accepts_tls_below_12": [
+          true
+        ],
+        "tls13_supported": [
+          false
+        ]
+      }
+    },
+    {
+      "id": "NIST-EC-P256-P384",
+      "section": "3.4.2.2",
+      "page_label": "24",
+      "field": "supports_p256_or_p384",
+      "op": "equals",
+      "claim_scope": "At least one of secp256r1, secp384r1 accepted when EC suites are configured.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "criterion",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHALL (if EC suites configured)",
+      "audience": "all servers",
+      "matrix": "M18",
+      "expected": true,
+      "applies_when": {
+        "accepts_ec_suites": [
+          true
+        ]
+      }
+    },
+    {
+      "id": "NIST-NO-EARLY-DATA",
+      "section": "3.6",
+      "page_label": "32",
+      "field": "early_data_accepted",
+      "op": "equals",
+      "claim_scope": "0-RTT data not accepted on resumption.",
+      "tls_versions": [
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHOULD NOT",
+      "audience": "all servers",
+      "matrix": "M50",
+      "expected": false
+    },
+    {
+      "id": "NIST-NO-RAW-PUBLIC-KEY",
+      "section": "3.4.3",
+      "page_label": "28",
+      "field": "raw_public_key_accepted",
+      "op": "equals",
+      "claim_scope": "Server does not negotiate RawPublicKey server_certificate_type.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "criterion",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHALL NOT",
+      "audience": "all servers",
+      "matrix": "M46",
+      "expected": false
+    },
+    {
+      "id": "NIST-CERT-ECDSA-CURVE",
+      "section": "3.2",
+      "page_label": "9",
+      "field": "certificate_curve",
+      "op": "table",
+      "claim_scope": "ECDSA leaf uses P-256 or P-384.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "string",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHOULD",
+      "audience": "all servers",
+      "matrix": "M29",
+      "entries": [
+        {
+          "value": "secp256r1"
+        },
+        {
+          "value": "secp384r1"
+        }
+      ],
+      "applies_when": {
+        "certificate_key_algorithm": [
+          "ECDSA"
+        ]
+      }
+    },
+    {
+      "id": "NIST-CERT-CHAIN-HASH",
+      "section": "3.3.3",
+      "page_label": "21",
+      "field": "chain_min_signature_hash_bits",
+      "op": "minimum",
+      "claim_scope": "Weakest signature hash among served chain certificates is SHA-224 or stronger (output bits).",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "integer",
+      "review_status": "source_checked",
+      "requirement_level": "criterion",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHALL",
+      "audience": "all servers",
+      "matrix": "M30",
+      "minimum": 224
+    },
+    {
+      "id": "NIST-CERT-AIA-OCSP",
+      "section": "3.2",
+      "page_label": "9",
+      "field": "certificate_aia_ocsp_present",
+      "op": "equals",
+      "claim_scope": "Leaf certificate carries an OCSP URL in AIA.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "criterion",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHALL (source of revocation information)",
+      "audience": "all servers",
+      "matrix": "M32",
+      "expected": true
+    },
+    {
+      "id": "NIST-CERT-EKU-SERVERAUTH",
+      "section": "3.2.1 Table 3-1",
+      "page_label": "12",
+      "field": "certificate_eku_server_auth",
+      "op": "equals",
+      "claim_scope": "Leaf EKU contains id-kp-serverAuth.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHOULD (profile; table says Required)",
+      "audience": "servers without agency-specific profile",
+      "matrix": "M31",
+      "expected": true
+    },
+    {
+      "id": "NIST-CERT-NO-ANY-EKU",
+      "section": "3.2.1 Table 3-1",
+      "page_label": "12",
+      "field": "certificate_eku_any",
+      "op": "equals",
+      "claim_scope": "Leaf EKU does not contain anyExtendedKeyUsage.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHOULD (profile; table says Prohibited)",
+      "audience": "servers without agency-specific profile",
+      "matrix": "M31",
+      "expected": false
+    },
+    {
+      "id": "NIST-CERT-SAN",
+      "section": "3.2.1 Table 3-1",
+      "page_label": "12",
+      "field": "certificate_san_present",
+      "op": "equals",
+      "claim_scope": "Leaf carries a Subject Alternative Name.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHOULD (profile; table says Required)",
+      "audience": "servers without agency-specific profile",
+      "matrix": "M31",
+      "expected": true
+    },
+    {
+      "id": "NIST-CERT-VALIDITY-3Y",
+      "section": "3.2.1 Table 3-1",
+      "page_label": "11",
+      "field": "certificate_validity_within_3y",
+      "op": "equals",
+      "claim_scope": "Leaf notAfter - notBefore is 3 years or less (scanner computes).",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHOULD (profile)",
+      "audience": "servers without agency-specific profile",
+      "matrix": "M31",
+      "expected": true
+    },
+    {
+      "id": "NIST-SCT",
+      "section": "3.4.2.15",
+      "page_label": "28",
+      "field": "sct_present",
+      "op": "equals",
+      "claim_scope": "SCTs provided (embedded or TLS extension) for a publicly trusted leaf.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "recommendation",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHOULD (if publicly trusted and no embedded SCT list)",
+      "audience": "all servers",
+      "matrix": "M45",
+      "expected": true,
+      "applies_when": {
+        "certificate_publicly_trusted": [
+          true
+        ]
+      }
+    }
+  ],
+  "derived_from": {
+    "pack": "nist-2019@1.0.0",
+    "matrix": "tls-vn-security/docs/research/requirements-matrix.md v0.1"
+  }
+}
