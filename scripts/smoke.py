@@ -31,7 +31,9 @@ def main():
         assert job["status"] == "completed", job
         report = client.get(path + "/report").json()
         assert report["results"][0]["parameters"]["mode"] == "demo"
-        assert len(report["results"][0]["evaluations"][0]["findings"]) == 6
+        # The count grows with the rule packs; check presence and evidence instead.
+        findings = report["results"][0]["evaluations"][0]["findings"]
+        assert findings and all(item["evidence"] for item in findings), findings
         for format in ("json", "csv", "html"):
             client.get(path + f"/report?format={format}").raise_for_status()
         httpx.get(args.dashboard + "/_stcore/health", timeout=10).raise_for_status()
