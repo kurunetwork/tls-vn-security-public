@@ -15,7 +15,16 @@ class Settings(BaseSettings):
 
 
 def live_allowed(host, allowed):
-    """An entry allows itself and its subdomains; an empty list allows every host."""
-    entries = [entry.strip().lower().rstrip(".") for entry in allowed.split(",") if entry.strip()]
+    """An entry allows itself and its subdomains; an unset (blank) setting allows every host."""
+    from backend.schemas import normalize_domain  # same IDN/punycode form the API stores
+
+    if not allowed.strip():
+        return True
+    entries = []
+    for entry in allowed.split(","):
+        try:
+            entries.append(normalize_domain(entry))
+        except ValueError:
+            pass  # blank or invalid entries allow nothing; a list of only those blocks every host
     host = host.lower().rstrip(".")
-    return not entries or any(host == entry or host.endswith("." + entry) for entry in entries)
+    return any(host == entry or host.endswith("." + entry) for entry in entries)

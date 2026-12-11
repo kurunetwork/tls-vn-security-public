@@ -258,6 +258,8 @@ def test_live_allowlist_matches_domain_and_subdomains():
     assert live_allowed("any.vn", "")
     assert live_allowed("Www.Example.VN.", " example.vn , other.vn")
     assert not live_allowed("badexample.vn", "example.vn")
+    assert not live_allowed("outside.vn", ", ,")  # set but empty fails closed
+    assert live_allowed("www.xn--tnmin-hsa0954c.vn", "tênmiền.vn")  # Unicode entry matches stored punycode
 
 
 def test_live_allowlist_blocks_creation_and_rechecks_in_worker(database_url):
