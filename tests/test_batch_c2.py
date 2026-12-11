@@ -187,3 +187,22 @@ def test_contextual_notes_not_listed_and_ocsp_without_matching_ca():
     assert contextual_notes(findings[:1], {}) == []
     assert contextual_notes([{"rule_id": "NIST-CERT-AIA-OCSP", "status": "pass"}],
                             {"certificate": {"issuer": "Let's Encrypt"}}) == []
+
+
+def test_merged_nginx_config_uses_only_valid_server_directives():
+    # Static stand-in for `nginx -t`: every rule failing at once, then check names, syntax and single-valued directives.
+    from dashboard.labels import RULE_LABELS
+    plan = build_remediation_plan("example.vn", [{"rule_id": rule, "status": "fail"} for rule in RULE_LABELS])
+    allowed = {"ssl_protocols", "ssl_ciphers", "ssl_prefer_server_ciphers", "ssl_conf_command", "ssl_ecdh_curve",
+               "ssl_session_tickets", "ssl_stapling", "ssl_stapling_verify", "ssl_trusted_certificate",
+               "ssl_certificate", "ssl_certificate_key", "ssl_early_data", "add_header", "resolver", "http2"}
+    lines = [line.strip() for line in plan["nginx"].splitlines() if line.strip() and not line.strip().startswith("#")]
+    assert lines
+    for line in lines:
+        assert line.endswith(";") and line.count(";") == 1, line
+        assert line.split()[0] in allowed, line
+    names = [line.split()[0] for line in lines]
+    for single in allowed - {"ssl_conf_command", "add_header", "ssl_certificate", "ssl_certificate_key"}:
+        assert names.count(single) <= 1, single
+    commands = [line.split()[1] for line in lines if line.startswith("ssl_conf_command ")]
+    assert len(commands) == len(set(commands))
