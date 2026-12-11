@@ -10,6 +10,8 @@ RULESET_VERSION = "+".join(f"{p['id']}@{p['version']}" for p in PACKS.values()) 
 RISK_MODEL_VERSION = "project-weighted-v6"
 PACK_WEIGHT = {"criterion": 20, "recommendation": 10}
 VERSIONS = {"TLSv1.3": "1.3", "TLSv1.2": "1.2", "TLSv1.1": "1.1", "TLSv1": "1.0"}
+VERSION_FIELDS = {"TLSv1.3": "tls13_supported", "TLSv1.2": "tls12_supported",
+                  "TLSv1.1": "accepts_tls11", "TLSv1": "accepts_tls10"}
 KNOWN = {"pass", "fail", "not_applicable", "not_listed"}
 RFC = {"document": "RFC 6797", "version": "2012", "date": "2012-11", "section": "6.1, 7.1, 8.1",
        "url": "https://www.rfc-editor.org/rfc/rfc6797.html", "scope": "HSTS trên response HTTPS quan sát được"}
@@ -65,12 +67,18 @@ def hsts_verdict(http, trusted):
     return ("pass", None) if int(age) > 0 else ("fail", None)
 
 
-def tls13_sources(normalized):
-    """When the main TLS 1.3 handshake proves support, cite it instead of a failed version probe."""
+def version_sources(normalized, negotiated, versions):
+    """Cite the main handshake when it supplies the evidence for version support."""
     sources = normalized.get("observation_sources")
-    if normalized.get("negotiated_version") != "TLSv1.3" or not isinstance(sources, dict):
+    if negotiated not in VERSION_FIELDS or not isinstance(sources, dict):
         return sources
-    return {**sources, "tls13_supported": sources.get("tls_version") or sources.get("handshake_success")}
+    if negotiated != "TLSv1.3" and versions.get(negotiated) is True:
+        return sources
+    handshake = sources.get("tls_version") or sources.get("handshake_success")
+    sources = {**sources, VERSION_FIELDS[negotiated]: handshake}
+    if negotiated in {"TLSv1", "TLSv1.1"}:
+        sources["accepts_tls_below_12"] = handshake
+    return sources
 
 
 def tri(value, expected=True):
@@ -82,16 +90,20 @@ def observation(normalized, result_id, observed_at):
     versions = normalized.get("supported_versions") or {}
     if not isinstance(versions, dict):
         versions = {}
+    negotiated = normalized.get("negotiated_version")
+    sources = version_sources(normalized, negotiated, versions)
+    # A completed handshake proves support; existing stored results are unaffected, so the ruleset version stays the same.
+    if negotiated in VERSIONS:
+        versions = {**versions, negotiated: True}
     below = [versions.get("TLSv1"), versions.get("TLSv1.1")]
     obs = {"observed_at": observed_at.isoformat() if isinstance(observed_at, datetime) else observed_at,
-           "handshake_success": normalized.get("negotiated_version") in VERSIONS,
-           "tls_version": VERSIONS.get(normalized.get("negotiated_version")),
-           "observation_sources": tls13_sources(normalized),
+           "handshake_success": negotiated in VERSIONS,
+           "tls_version": VERSIONS.get(negotiated),
+           "observation_sources": sources,
            "evidence_refs": [f"scan_result:{result_id}"],
            "accepts_tls10": versions.get("TLSv1"), "accepts_tls11": versions.get("TLSv1.1"),
            "tls12_supported": versions.get("TLSv1.2"),
-           # A completed TLS 1.3 handshake proves support even when the separate version probe failed.
-           "tls13_supported": True if normalized.get("negotiated_version") == "TLSv1.3" else versions.get("TLSv1.3"),
+           "tls13_supported": versions.get("TLSv1.3"),
            "accepts_tls_below_12": True if True in below else (False if below == [False, False] else None),
            "cipher_id": normalized.get("negotiated_cipher_id"), "key_exchange": normalized.get("key_exchange")}
     # Extra probe fields (scanner/native.py::extended_fields) never override the core session fields.

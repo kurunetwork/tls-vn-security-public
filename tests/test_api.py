@@ -37,8 +37,8 @@ def test_queue_limit_across_api_instances(database_url, monkeypatch):
             responses = {response.status_code: response for response in (attempt.result() for attempt in attempts)}
         assert set(responses) == {201, 429}
         assert responses[429].json()["detail"] == "Hàng chờ quét đã đầy. Vui lòng thử lại sau."
-        queued, = first.get(path).json()
-        assert first.patch(f"{path}/{queued['id']}/status", json={"status": "running", "expected_revision": 1}).status_code == 200
+        assert len(first.get(path).json()) == 1
+        assert process_one(first.app.state.sessions, "demo", lambda host, config, mode: demo.scan(host, config))
         assert second.post(path, json={"domain_id": domain_ids[0]}).status_code == 201
 
 
@@ -140,16 +140,24 @@ def test_job_history_failure_and_conflict(client):
     assert initial["status"] == "queued" and initial["revision"] == 1
     assert initial["error"] is None and initial["started_at"] is None
     assert client.patch(path + "/status", json={"status": "completed", "expected_revision": 1}).status_code == 409
-    running = client.patch(path + "/status", json={"status": "running", "expected_revision": 1})
-    assert running.status_code == 200
-    assert running.json()["started_at"] and running.json()["revision"] == 2
-    assert client.patch(path + "/status", json={"status": "failed", "expected_revision": 2}).status_code == 422
-    assert client.patch(path + "/status", json={"status": "completed", "expected_revision": 1}).status_code == 409
+    assert client.patch(path + "/status", json={"status": "running", "expected_revision": 1}).status_code == 409
     error = {"code": "timeout", "message": "Tool timed out"}
-    failed = client.patch(path + "/status", json={"status": "failed", "expected_revision": 2, "error": error})
-    assert failed.status_code == 200
-    assert failed.json()["error"] == error and failed.json()["finished_at"]
-    assert client.patch(path + "/status", json={"status": "running", "expected_revision": 3}).status_code == 409
+
+    def cancel_during_scan(host, config, mode):
+        running = client.get(path).json()
+        assert running["status"] == "running" and running["started_at"] and running["revision"] == 2
+        assert client.patch(path + "/status", json={"status": "failed", "expected_revision": 2}).status_code == 422
+        assert client.patch(path + "/status", json={"status": "completed", "expected_revision": 2}).status_code == 409
+        body = {"status": "failed", "expected_revision": 1, "error": error}
+        assert client.patch(path + "/status", json=body).status_code == 409
+        failed = client.patch(path + "/status", json={**body, "expected_revision": 2})
+        assert failed.status_code == 200
+        assert failed.json()["error"] == error and failed.json()["finished_at"]
+        return demo.scan(host, config)
+
+    assert process_one(client.app.state.sessions, "demo", cancel_during_scan)
+    assert client.get(path + "/results").json() == []
+    assert client.patch(path + "/status", json={"status": "failed", "expected_revision": 3, "error": error}).status_code == 409
     events = client.get(path + "/events").json()
     assert [event["status"] for event in events] == ["queued", "running", "failed"]
     assert [event["revision"] for event in events] == [1, 2, 3]
@@ -160,10 +168,9 @@ def test_job_history_failure_and_conflict(client):
 
 def test_completed_and_preflight_failure(client):
     initial = job(client)
-    path = f'/api/v1/scan-jobs/{initial["id"]}/status'
-    assert client.patch(path, json={"status": "running", "expected_revision": 1}).status_code == 200
-    final = client.patch(path, json={"status": "completed", "expected_revision": 2})
-    assert final.status_code == 200 and final.json()["finished_at"]
+    assert process_one(client.app.state.sessions, "demo", lambda host, config, mode: demo.scan(host, config))
+    final = client.get(f'/api/v1/scan-jobs/{initial["id"]}').json()
+    assert final["status"] == "completed" and final["finished_at"]
     other = client.post("/api/v1/scan-jobs", json={"domain_id": initial["domain_id"]}).json()
     final = client.patch(f'/api/v1/scan-jobs/{other["id"]}/status', json={
         "status": "failed", "expected_revision": 1, "error": {"code": "preflight", "message": "Blocked target"},

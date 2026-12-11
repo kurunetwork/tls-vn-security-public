@@ -5,6 +5,8 @@ from fastapi.testclient import TestClient
 
 from backend.config import Settings
 from backend.main import create_app
+from backend.worker import process_one
+from scanner import demo
 from scripts import queue_batch
 
 
@@ -50,10 +52,7 @@ def test_resume_after_partial_queue_even_if_first_job_finished(client, monkeypat
 
     monkeypatch.setattr(queue_batch, "api_request", interrupt)
     assert queue_batch.main(flags) == 1
-    first, = client.get(queue_batch.JOBS).json()
-    job_path = f"{queue_batch.JOBS}/{first['id']}/status"
-    assert client.patch(job_path, json={"status": "running", "expected_revision": 1}).status_code == 200
-    assert client.patch(job_path, json={"status": "completed", "expected_revision": 2}).status_code == 200
+    assert process_one(client.app.state.sessions, "demo", lambda host, config, mode: demo.scan(host, config))
 
     monkeypatch.setattr(queue_batch, "api_request", request)
     assert queue_batch.main(flags) == 0

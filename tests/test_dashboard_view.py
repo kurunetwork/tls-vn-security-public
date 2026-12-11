@@ -12,11 +12,13 @@ from dashboard.labels import (
     SUMMARY_STATUS_MEANINGS,
 )
 from dashboard.view import (
+    MISSING,
     assessment_ip,
     baseline_date_text,
     baseline_percentile_caption,
+    certificate_summary,
     collect_import_targets,
-    filter_assessments,
+    diff_evaluations,
     filter_glossary,
     finding_row,
     format_conditions,
@@ -46,6 +48,63 @@ from dashboard.view import (
     source_reference,
     standard_label,
 )
+
+
+@pytest.mark.parametrize(("observed", "days", "status"), [
+    ("2026-01-01T07:00:00+07:00", "31", "Còn hạn"),
+    ("2026-01-02T00:00:00Z", "30", "Còn ≤30 ngày"),
+    ("2026-01-01T23:59:59Z", "31", "Còn hạn"),
+    ("2026-02-01T00:00:00Z", "0", "Đã hết hạn"),
+    ("2026-02-02T00:00:00Z", "-1", "Đã hết hạn"),
+    (None, MISSING, MISSING),
+])
+def test_certificate_summary_uses_time_of_observation(observed, days, status):
+    summary = certificate_summary({
+        "certificate": {"issuer": r"CN=Issuer,O=CA\, Inc.", "subject": "CN=site.vn,O=Site",
+                        "not_after": "2026-02-01T00:00:00Z"},
+        "observation_fields": {"certificate_key_algorithm": "ECDSA", "certificate_key_bits": 256,
+                               "certificate_curve": "secp256r1"},
+    }, observed)
+    assert summary["CA"] == "CA, Inc."
+    assert summary["Chủ thể / CN"] == "site.vn"
+    assert summary["Khóa công khai"] == "ECDSA · 256 bit · secp256r1"
+    assert summary["Hết hạn"] != MISSING
+    assert summary["Số ngày còn lại tại lúc đo"] == days
+    assert summary["Trạng thái tại lúc đo"] == status
+
+
+def test_certificate_summary_preserves_observed_legacy_ca_and_missing_fields():
+    assert set(certificate_summary({}, None).values()) == {MISSING}
+    assert certificate_summary({"certificate": {"issuer": "CN=Example CA"}}, None)["CA"] == "Example CA"
+    assert certificate_summary({"certificate": {"issuer": "Legacy CA"}}, None)["CA"] == "Legacy CA"
+    summary = certificate_summary({"certificate": {"issuer": "N/A", "not_after": "bad date"}}, "2026-01-02T00:00:00Z")
+    assert set(summary.values()) == {MISSING}
+
+
+def test_diff_evaluations_groups_transitions_and_warns_about_comparability():
+    transitions = {
+        "a": ("fail", "pass"), "b": ("fail", "not_applicable"), "c": ("pass", "fail"),
+        "d": ("unknown", "pass"), "e": ("unknown", "fail"),
+        "f": ("pass", "unknown"), "g": ("fail", "unknown"),
+        "unchanged": ("fail", "fail"), "removed": ("fail", None), "added": (None, "fail"),
+    }
+
+    def findings(index):
+        return [{"rule_id": rule, "status": statuses[index]}
+                for rule, statuses in reversed(transitions.items()) if statuses[index] is not None]
+
+    before = {"findings": findings(0), "mode": "baseline", "endpoint": {"ip": "192.0.2.1"},
+              "risk_score": 10, "ruleset_version": "v1"}
+    after = {"findings": findings(1), "mode": "live", "endpoint": {"ip": "192.0.2.2"},
+             "risk_score": 0, "ruleset_version": "v2"}
+    assert diff_evaluations(before, after) == {
+        "groups": {"fixed": ["a", "b"], "regressed": ["c"], "newly_measured": ["d", "e"],
+                   "no_longer_measured": ["f", "g"]},
+        "risk_score_delta": -10,
+        "warnings": ["mode", "ip", "ruleset_version"],
+    }
+    assert diff_evaluations(after, after)["warnings"] == []
+    assert diff_evaluations(after, {**after, "risk_score": None})["risk_score_delta"] is None
 
 
 def test_every_rule_has_a_short_label():
@@ -456,16 +515,12 @@ def test_glossary_contains_required_terms_and_filters_case_and_diacritic_insensi
     assert filter_glossary(GLOSSARY, "trung vi") == filter_glossary(GLOSSARY, "Trung vị")
 
 
-def test_filter_assessments_and_optional_ip_column():
+def test_optional_assessment_ip_column():
     rows = [
         {"domain": "Alpha.vn", "ip": "203.0.113.1"},
         {"domain": "beta.vn", "endpoint": {"ip": "2001:db8::2"}},
         {"domain": "gamma.vn"},
     ]
-    assert filter_assessments(rows, "") == rows
-    assert [item["domain"] for item in filter_assessments(rows, "  alpha ")] == ["Alpha.vn"]
-    assert filter_assessments(rows, "khongtontai") == []
-
     assert assessment_ip(rows[0]) == "203.0.113.1"
     assert assessment_ip(rows[1]) == "2001:db8::2"
     assert assessment_ip(rows[2]) is None

@@ -12,7 +12,7 @@ from sqlalchemy import select
 from backend.database import make_engine, make_session_factory
 from backend.import_legacy import import_files
 from backend.models import JobEvent, ScanJob, now
-from backend.worker import process_one, reap_expired
+from backend.worker import event, process_one, reap_expired
 from rules.engine import OUT_OF_SCOPE_RULES, RULESET_VERSION, evaluate, hsts_status, observation
 from scanner import demo, native
 
@@ -65,10 +65,11 @@ def test_worker_failure_and_lease(client, database_url):
     assert process_one(sessions, "demo", broken)
     assert client.get(f'/api/v1/scan-jobs/{job["id"]}').json()["error"]["code"] == "worker_error"
     other = client.post("/api/v1/scan-jobs", json={"domain_id": job["domain_id"]}).json()
-    client.patch(f'/api/v1/scan-jobs/{other["id"]}/status', json={"status": "running", "expected_revision": 1})
     with sessions() as db:
         stale = db.get(ScanJob, other["id"])
+        stale.status = "running"
         stale.started_at = now() - timedelta(seconds=500)
+        event(db, stale)
         db.commit()
     reap_expired(sessions, 180)
     expired = client.get(f'/api/v1/scan-jobs/{other["id"]}').json()
@@ -155,6 +156,26 @@ def test_completed_tls13_handshake_counts_as_tls13_support():
     input = {"negotiated_version": "TLSv1.3", "supported_versions": {"TLSv1.3": None}, "certificate_verified": True}
     status = {f["rule_id"]: f["status"] for f in evaluate(input, "r", "2026-12-03T00:00:00Z")["findings"]}
     assert status["NIST-TLS13-SUPPORTED"] == "pass" and status["BSI-TLS13-SUPPORTED"] == "pass"
+
+
+@pytest.mark.parametrize(("version", "field", "below_12"), [
+    ("TLSv1", "accepts_tls10", True),
+    ("TLSv1.1", "accepts_tls11", True),
+    ("TLSv1.2", "tls12_supported", False),
+])
+@pytest.mark.parametrize("probe", [None, False])
+def test_completed_tls_handshake_proves_support(version, field, below_12, probe):
+    versions = dict.fromkeys(("TLSv1", "TLSv1.1", "TLSv1.2"), False)
+    versions[version] = probe
+    handshake = {"kind": "handshake", "negotiated": version}
+    obs = observation({"negotiated_version": version, "supported_versions": versions,
+                       "observation_sources": {"tls_version": handshake, field: {"kind": "version"}}}, "r", None)
+    assert obs[field] is True
+    assert obs["accepts_tls_below_12"] is below_12
+    assert obs["observation_sources"][field] == handshake
+    if below_12:
+        assert obs["observation_sources"]["accepts_tls_below_12"] == handshake
+    assert versions[version] is probe
 
 
 def test_rules_determinism_no_duplicate_penalty():

@@ -22,11 +22,13 @@ from dashboard.view import (
     MISSING,
     observed_status,
     STATUS_ICONS,
+    certificate_summary,
     coverage_percent,
     evidence_reason,
     finding_label,
     finding_row,
     format_evidence_value,
+    format_int,
     format_value,
     group_findings,
     is_out_of_scope,
@@ -43,6 +45,7 @@ from dashboard.view import (
     topic_rows,
 )
 from reports.remediation import snippet_for
+from reports.risks import risk_for
 
 REPORT_COLUMNS = (
     "domain", "job_id", "result_id", "mode", "observed_at", "tool_version", "observation_status",
@@ -152,7 +155,7 @@ def csv_report(report):
     return _csv(REPORT_COLUMNS, rows())
 
 
-def csv_assessments(assessments, findings_by_evaluation):
+def csv_assessments(assessments, findings_by_evaluation, *, truncated=False):
     def rows():
         for evaluation, result, domain in assessments:
             coverage = evaluation.coverage or {}
@@ -171,6 +174,10 @@ def csv_assessments(assessments, findings_by_evaluation):
                 " ".join(failed), evaluation.ruleset_version,
             )
 
+        if truncated:
+            note = f"Ghi chú: CSV chỉ chứa {format_int(len(assessments))} đánh giá đầu tiên."
+            yield (note,) + ("",) * (len(ASSESSMENT_COLUMNS) - 1)
+
     return _csv(ASSESSMENT_COLUMNS, rows())
 
 
@@ -188,12 +195,8 @@ def _badge(status, label):
     return f'<span class="badge {tone}"><span class="badge-icon" aria-hidden="true">{icon}</span> {_escape(label)}</span>'
 
 
-def _source(finding):
-    source = finding.get("rule_source") or {}
-    parts = (source.get("document"), source.get("title"), source_reference(source),
-             f'phiên bản {source["version"]}' if source.get("version") else None, source.get("date"))
-    reference = _escape(" · ".join(str(part) for part in parts if part) or MISSING)
-    url = source.get("url")
+def _http_reference(title, url):
+    reference = _escape(title)
     if isinstance(url, str) and url.lower().startswith(("http://", "https://")):
         try:
             if urlsplit(url).hostname:
@@ -201,6 +204,22 @@ def _source(finding):
         except ValueError:
             pass
     return reference
+
+
+def _source(finding):
+    source = finding.get("rule_source") or {}
+    parts = (source.get("document"), source.get("title"), source_reference(source),
+             f'phiên bản {source["version"]}' if source.get("version") else None, source.get("date"))
+    return _http_reference(" · ".join(str(part) for part in parts if part) or MISSING, source.get("url"))
+
+
+def _known_risk(finding):
+    risk = risk_for(finding["rule_id"]) if finding["status"] == "fail" else None
+    if not risk:
+        return ""
+    sources = "".join(f"<li>{_http_reference(title, url)}</li>" for title, url in risk["sources"])
+    return (f'<h5>Rủi ro đã biết</h5><p><strong>{_escape(risk["attack"])}</strong></p>'
+            f'<p>{_escape(risk["risk"])}</p><ul>{sources}</ul>')
 
 
 def _report_summary(evaluation, findings, counts):
@@ -267,7 +286,7 @@ def _finding_details(finding):
     return (
         f'<article class="card failed"><h4>{_escape(row["Quy tắc"])}</h4>'
         f'{_badge(finding["status"], row["Trạng thái"])}{fields}'
-        f'{config}{note}<p><strong>Nguồn quy tắc</strong> {_source(finding)}</p></article>'
+        f'{_known_risk(finding)}{config}{note}<p><strong>Nguồn quy tắc</strong> {_source(finding)}</p></article>'
     )
 
 
@@ -319,7 +338,7 @@ def _topic_section(findings):
                     f'{_escape(OUT_OF_SCOPE[oos["rule_id"]])} '
                     f'<span class="muted">(Kết quả đo được, không tính vào đánh giá: '
                     f'{_escape(raw_label)})</span> '
-                    f'<small>{_escape(_probe_details(oos))} · {_source(oos)}</small></li>'
+                    f'<small>{_escape(_probe_details(oos))} · {_source(oos)}</small>{_known_risk(oos)}</li>'
                 )
             oos_html = (
                 f'<div class="oos-box">'
@@ -363,6 +382,7 @@ def _evaluation_report(evaluation):
 def _result_report(result):
     normalized = result.get("normalized") or {}
     session = session_summary(normalized, result.get("endpoint") or {}, result.get("finished_at"))
+    certificate = certificate_summary(normalized, normalized.get("observed_at") or result.get("finished_at"))
     address = session["Điểm đo"]
     if address == MISSING and session["Cổng"] != MISSING:
         address = f'Chưa có địa chỉ IP · Cổng {session["Cổng"]}'
@@ -380,10 +400,14 @@ def _result_report(result):
         ("Trạng thái quan sát", RESULT_STATUS_LABELS.get(result.get("status"), format_value(result.get("status")))),
     ))
     body = []
-    for evaluation in evaluations:
+    for index, evaluation in enumerate(evaluations):
+        if index == 1:
+            body.append("<details><summary>Lần chấm trước (bộ quy tắc cũ)</summary>")
         if len(evaluations) > 1:
             body.append(f'<h3>Bộ quy tắc {_escape(format_value(evaluation.get("ruleset_version")))}</h3>')
         body.append(_evaluation_report(evaluation))
+    if len(evaluations) > 1:
+        body.append("</details>")
     if not body:
         body.append("<h3>Tóm tắt</h3><p>Chưa có đánh giá quy tắc cho kết quả này.</p><h3>Phụ lục</h3>")
     error = result.get("error")
@@ -394,6 +418,7 @@ def _result_report(result):
         + fields + (f'<p>{_escape(error_text)}</p>' if error_text else "")
         + (f'<p class="banner">{_escape(P256_CA_ADVISORY)}</p>'
            if (normalized.get("observation_fields") or {}).get("chain_ca_p256") is True else "")
+        + f'<h3>Chứng chỉ máy chủ</h3>{_fields(certificate.items())}'
         + "".join(body) + f'<h4>Thông tin phiên</h4>{_fields(session.items())}</section>'
     )
 

@@ -6,7 +6,8 @@ from backend.schemas import DomainRead, EvaluationRead, EventRead, FindingRead, 
 
 def result_payload(db, result):
     evaluations = []
-    for evaluation in db.scalars(select(Evaluation).where(Evaluation.result_id == result.id).order_by(Evaluation.created_at)):
+    for evaluation in db.scalars(select(Evaluation).where(Evaluation.result_id == result.id)
+                                 .order_by(Evaluation.created_at.desc(), Evaluation.id.desc())):
         findings = db.scalars(select(Finding).where(Finding.evaluation_id == evaluation.id).order_by(Finding.rule_id)).all()
         fields = {key: getattr(evaluation, key) for key in EvaluationRead.model_fields if key != "findings"}
         evaluations.append(EvaluationRead(**fields, findings=[FindingRead.model_validate(item) for item in findings]))

@@ -616,3 +616,29 @@ GLOSSARY = [
         ),
     },
 ]
+
+SUFFIX_INDICATOR_LABELS = {
+    "legacy_tls_accepted": "Chấp nhận TLS 1.0 hoặc 1.1",
+    "tls13_supported": "Hỗ trợ TLS 1.3",
+    "hsts": "HSTS hợp lệ",
+    "chain_ca_p256": "Có CA P-256 trong chuỗi gửi",
+}
+
+CERTIFICATE_EXPIRY_LABELS = {
+    "expired": "Đã hết hạn",
+    "expiring": "Còn ≤30 ngày",
+    "valid": "Còn hạn",
+}
+
+EVALUATION_DIFF_LABELS = {
+    "fixed": "Đã khắc phục",
+    "regressed": "Phát sinh",
+    "newly_measured": "Mới đo được",
+    "no_longer_measured": "Không còn đo được",
+}
+
+EVALUATION_DIFF_WARNINGS = {
+    "mode": "Hai lượt dùng chế độ đo khác nhau.",
+    "ip": "Hai lượt đo trên địa chỉ IP khác nhau.",
+    "ruleset_version": "Hai lượt dùng phiên bản bộ quy tắc khác nhau.",
+}

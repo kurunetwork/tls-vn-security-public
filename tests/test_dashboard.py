@@ -2,7 +2,7 @@ from collections import Counter
 import json
 import re
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import streamlit as st
@@ -170,6 +170,24 @@ def test_dashboard_demo_flow(client, database_url, monkeypatch):
     app.run()
     assert not app.exception
     assert not any(item.value.startswith("So với Baseline (dữ liệu lịch sử) .vn") for item in app.caption)
+    original_job = app.session_state["selected_job_id"]
+    assert not any(exp.label == "So sánh hai lượt đo" for exp in app.expander)
+    next(button for button in app.button if button.label == "Quét lại tên miền này").click().run()
+    assert not app.exception and app.session_state["selected_job_id"] == original_job
+    assert app.session_state["nav_page"] == "Kết quả & báo cáo"
+    assert any(message.value == "Đã đưa lượt quét lại vào hàng chờ." for message in app.success)
+    assert process_one(make_session_factory(engine), "demo", lambda host, config, mode: demo.scan(host, config))
+    jobs = client.get("/api/v1/scan-jobs", params={"status": "completed"}).json()
+    new_job, = [job["id"] for job in jobs if job["id"] != original_job]
+    app.run()
+    comparison = next(exp for exp in app.expander if exp.label == "So sánh hai lượt đo")
+    target = next(item for item in comparison.selectbox if item.label == "Lượt so sánh")
+    target.set_value(new_job).run()
+    comparison = next(exp for exp in app.expander if exp.label == "So sánh hai lượt đo")
+    base = next(item for item in comparison.selectbox if item.label == "Lượt gốc")
+    base.set_value(original_job).run()
+    assert not app.exception
+    assert any(item.value == "Chênh lệch điểm rủi ro so với lượt gốc · 0" for item in app.text)
     engine.dispose()
 
 
@@ -184,6 +202,10 @@ def test_dashboard_statistics_page(monkeypatch):
         "tls13_supported": indicator,
         "hsts": indicator,
         "tls10_accepted": indicator,
+        "by_suffix": {".gov.vn": {
+            "domains": 3, "legacy_tls_accepted": indicator, "tls13_supported": indicator,
+            "hsts": indicator, "chain_ca_p256": {"count": 0, "measured": 0, "share": 0},
+        }},
         "standards": {"nist-2019": {"INDETERMINATE": 3}, "bsi-2026": {"TRANSITIONAL": 3}},
         "risk_score": {"median": 20, "histogram": histogram},
         "top_failing_rules": [{"rule_id": "rfc6797.hsts", **indicator}],
@@ -225,10 +247,15 @@ def test_dashboard_statistics_page(monkeypatch):
         spec = json.loads(chart.proto.spec)
         assert [layer["mark"]["type"] for layer in spec["layer"]] == ["bar", "text"]
         assert spec["layer"][0]["mark"]["color"] == "#1E3A8A"
-    assert list(app.table[0].value.columns) == [
+    suffix_table, modes_table = [table.value for table in app.table]
+    assert suffix_table.iloc[0]["Hậu tố"] == ".gov.vn"
+    assert suffix_table.iloc[0]["HSTS hợp lệ"] == "50% (1/2)"
+    assert "0/0" in suffix_table.iloc[0]["Có CA P-256 trong chuỗi gửi"]
+    assert any(item.value.startswith("Mẫu không ngẫu nhiên.") for item in app.caption)
+    assert list(modes_table.columns) == [
         "Chỉ số", "LIVE (đo trực tiếp)", "Baseline (dữ liệu lịch sử) · 11/05/2026",
     ]
-    assert list(app.table[0].value["Chỉ số"]) == ["Hỗ trợ TLS 1.3", "Đạt quy tắc HSTS", "Chấp nhận TLS 1.0"]
+    assert list(modes_table["Chỉ số"]) == ["Hỗ trợ TLS 1.3", "Đạt quy tắc HSTS", "Chấp nhận TLS 1.0"]
 
     next(radio for radio in app.radio if radio.label == "Bộ dữ liệu thống kê").set_value("baseline").run()
     assert not app.exception
@@ -482,7 +509,13 @@ def test_dashboard_recent_jobs_open_result_and_selector(monkeypatch):
             return httpx.Response(200, json={"domains": 2, "jobs": {"completed": 1, "failed": 1}, "results": 0, "findings": {}}, request=req)
         if parsed.path == "/api/v1/scan-jobs":
             scan_job_queries.append((parsed.query, kwargs.get("params")))
-            return httpx.Response(200, json=jobs_list, request=req)
+            params = kwargs.get("params") or {}
+            rows = jobs_list
+            if params.get("domain_id"):
+                rows = [job for job in rows if job["domain_id"] == params["domain_id"]]
+            if params.get("status"):
+                rows = [job for job in rows if job["status"] == params["status"]]
+            return httpx.Response(200, json=rows, request=req)
         if parsed.path == f"/api/v1/scan-jobs/{job_id_new}/report":
             return httpx.Response(200, json=report_payload, request=req)
         return httpx.Response(200, json=[], request=req)
@@ -882,6 +915,11 @@ def test_dashboard_second_ui_round_results_percentile_probe_and_sources(monkeypa
         }],
     }
     non_comparable_reason = "Độ phủ quy tắc của tập baseline thấp hơn kết quả Live ở các nhóm: hsts."
+    evaluations = report_payload["results"][0]["evaluations"]
+    evaluations.append({**evaluations[0], "id": "eval-previous", "ruleset_version": "old-rules", "risk_score": 80})
+    assessment_filters = []
+    export_filters = []
+    percentile_ids = []
 
     def request(method, url, **kwargs):
         path = urlsplit(url).path
@@ -889,13 +927,17 @@ def test_dashboard_second_ui_round_results_percentile_probe_and_sources(monkeypa
         if path == "/api/v1/settings":
             return httpx.Response(200, json={"scan_mode": "live"}, request=req)
         if path == "/api/v1/assessments":
-            return httpx.Response(200, json=assessments, request=req)
+            params = kwargs["params"]
+            assessment_filters.append(params)
+            rows = [row for row in assessments if params.get("q", "").casefold() in row["domain"]]
+            return httpx.Response(200, json=rows, request=req)
         if path == "/api/v1/scan-jobs":
             return httpx.Response(200, json=[report_payload["job"]], request=req)
         if path == "/api/v1/scan-jobs/job-round2/report":
             return httpx.Response(200, json=report_payload, request=req)
         if path == "/api/v1/statistics/percentile":
             assert kwargs["params"]["result_id"] == "res-round2"
+            percentile_ids.append(kwargs["params"]["evaluation_id"])
             return httpx.Response(200, json={
                 "comparable": False,
                 "measured": 0,
@@ -904,11 +946,25 @@ def test_dashboard_second_ui_round_results_percentile_probe_and_sources(monkeypa
         return httpx.Response(200, json=[], request=req)
 
     monkeypatch.setattr(httpx, "request", request)
-    monkeypatch.setattr(httpx, "get", lambda url, **kwargs: httpx.Response(200, content=b"ok", request=httpx.Request("GET", url)))
+
+    def download(url, **kwargs):
+        parsed = urlsplit(url)
+        if parsed.path == "/api/v1/assessments/export":
+            export_filters.append(parse_qs(parsed.query))
+        return httpx.Response(200, content=b"ok", request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(httpx, "get", download)
     app = AppTest.from_file(str(Path("dashboard/app.py").resolve()), default_timeout=30).run()
 
     go_to(app, "Kết quả & báo cáo")
     assert not app.exception
+    assert percentile_ids == ["eval-round2", "eval-previous"]
+    history = next(exp for exp in app.expander if exp.label == "Lần chấm trước (bộ quy tắc cũ)")
+    assert not history.proto.expanded
+    assert app.metric[0].value == "50" and history.metric[0].value == "80"
+    assert [box.key for box in app.selectbox if box.label == "Xem cách sửa cho quy tắc"] == [
+        "fix-eval-round2", "fix-eval-previous",
+    ]
 
     # Assessments table includes Điểm đo (IP) when API rows provide ip, and filters by Tìm theo tên miền
     table_df = app.dataframe[0].value
@@ -923,11 +979,16 @@ def test_dashboard_second_ui_round_results_percentile_probe_and_sources(monkeypa
     domain_filter.set_value("BETA").run()
     assert not app.exception
     assert list(app.dataframe[0].value["Tên miền"]) == ["beta.vn"]
-    assert any(item.value == "Hiển thị 1/2 đánh giá đã tải khớp tên miền." for item in app.caption)
+    assert assessment_filters[-1] == {"q": "BETA", "limit": 100}
+    rule_filter = next(item for item in app.selectbox if item.label == "Quy tắc không đạt")
+    rule_filter.set_value("rfc6797.hsts").run()
+    assert assessment_filters[-1] == {"q": "BETA", "failed_rule": "rfc6797.hsts", "limit": 100}
+    next(button for button in app.button if button.label == "Chuẩn bị CSV tổng hợp").click().run()
+    assert export_filters == [{"format": ["csv"], "q": ["BETA"], "failed_rule": ["rfc6797.hsts"]}]
 
     domain_filter.set_value("khongtontai").run()
     assert not app.exception
-    assert any(item.value == "Không có đánh giá nào trong danh sách đã tải khớp tên miền này." for item in app.caption)
+    assert any(item.value == "Chưa có đánh giá phù hợp với bộ lọc." for item in app.caption)
     domain_filter.set_value("").run()
 
     # Percentile comparability: comparable=False shows reason caption instead of percentile line

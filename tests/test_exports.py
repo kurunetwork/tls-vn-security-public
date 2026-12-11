@@ -2,6 +2,8 @@ import csv
 import html
 import io
 import json
+from datetime import timedelta
+from uuid import UUID
 
 import pytest
 
@@ -63,6 +65,48 @@ def test_html_sections_and_advice(report):
         assert value in output
 
 
+def test_html_certificate_summary_uses_observation_time_and_escapes_fields(report):
+    report["results"][0]["normalized"].update({
+        "observed_at": "2026-12-01T00:00:00Z",
+        "certificate": {"issuer": r"CN=CA\<tag\>", "subject": r"CN=site\<tag\>",
+                        "not_after": "2026-12-31T00:00:00Z"},
+        "observation_fields": {"certificate_key_algorithm": "<tag>", "certificate_key_bits": 2048},
+    })
+    output = html_report(report)
+    assert "<h3>Chứng chỉ máy chủ</h3>" in output
+    assert "<dt>CA</dt><dd>CA&lt;tag&gt;</dd>" in output
+    assert "<dt>Chủ thể / CN</dt><dd>site&lt;tag&gt;</dd>" in output
+    assert "<dt>Khóa công khai</dt><dd>&lt;tag&gt; · 2048 bit</dd>" in output
+    assert "<dt>Số ngày còn lại tại lúc đo</dt><dd>30</dd>" in output
+    assert "<dt>Trạng thái tại lúc đo</dt><dd>Còn ≤30 ngày</dd>" in output
+    assert "<tag>" not in output
+
+
+def test_html_known_risk_is_for_failed_rules_and_escapes_sources(report, monkeypatch):
+    from reports import risks
+
+    output = html_report(report)
+    assert risks.risk_for("BSI-NO-TLS10")["attack"] in output
+    monkeypatch.setitem(risks._BY_RULE, "BSI-NO-TLS10", {
+        "attack": "<attack>",
+        "risk": "<description>",
+        "sources": [
+            ("<source>", 'https://example.vn/?a="quoted"&b=2'),
+            ("Nguồn lỗi", "javascript:alert(1)"),
+            ("Nguồn lỗi", "//example.vn/"),
+        ],
+    })
+    evaluation = report["results"][0]["evaluations"][0]
+    evaluation["findings"].append({"rule_id": "missing.risk", "status": "fail"})
+    output = html_report(report)
+    assert output.count("<h5>Rủi ro đã biết</h5>") == 1
+    assert "&lt;attack&gt;" in output and "&lt;description&gt;" in output
+    assert 'href="https://example.vn/?a=&quot;quoted&quot;&amp;b=2">&lt;source&gt;</a>' in output
+    assert 'href="javascript:' not in output and 'href="//' not in output
+    evaluation["findings"][1]["status"] = "pass"
+    assert "Rủi ro đã biết" not in html_report(report)
+
+
 def test_html_topics_out_of_scope_and_escaping(report):
     report["results"][0]["evaluations"][0]["findings"] = [
         {"rule_id": "BSI-NO-TLS10", "status": "pass", "evidence": [{"value": "<script>alert(1)</script>"}]},
@@ -103,7 +147,7 @@ def test_html_escapes_fields_and_blocks_unsafe_links(report):
     finding["rule_source"].update(document="<script>", url='javascript:alert("unsafe")')
     finding["evidence"][0]["value"] = "<img src=x>"
     output = html_report(report)
-    assert "href=" not in output
+    assert 'href="javascript:' not in output
     assert "<script>" not in output and "<img src=x>" not in output
     assert "&lt;script&gt;" in output and "&lt;img src=x&gt;" in output
 
@@ -234,7 +278,8 @@ def test_html_risk_score_and_level(report, score, formatted, level):
     assert f"<dt>Mức rủi ro</dt><dd>{level}</dd>" in output
 
 
-def test_assessments_export(client):
+def test_assessments_export(client, monkeypatch):
+    from backend import main
     from backend.models import Evaluation, Finding, ScanResult, now
 
     domain = client.post("/api/v1/domains", json={"name": "example.vn"}).json()
@@ -252,7 +297,9 @@ def test_assessments_export(client):
         result_id = result.id
         for index in range(101):
             evaluation = Evaluation(
-                result_id=result.id, ruleset_version=f"fixture-{index}", risk_score=145 if index == 100 else index,
+                id=str(UUID(int=index + 1)), result_id=result.id, ruleset_version=f"fixture-{index}",
+                risk_score={99: 500, 100: 145}.get(index, index),
+                created_at=observed_at + timedelta(seconds=min(index, 99)),
                 coverage={"ratio": 0.5, "standards": {"nist-2019": {"status": "NON_COMPLIANT"}}},
             )
             db.add(evaluation)
@@ -261,6 +308,8 @@ def test_assessments_export(client):
                                 ("NIST-GOVONLY-NO-TLS10", "unknown"), ("BSI-STATIC-FALLBACK", "fail")):
             db.add(Finding(evaluation_id=evaluation.id, rule_id=rule_id, status=status,
                            severity="high", evidence=[], rule_source={}, recommendation=""))
+        db.add(Finding(evaluation_id=str(UUID(int=100)), rule_id="old-only", status="fail",
+                       severity="high", evidence=[], rule_source={}, recommendation=""))
         db.commit()
 
     path = "/api/v1/assessments/export?format=csv"
@@ -274,8 +323,10 @@ def test_assessments_export(client):
         "risk_score coverage_ratio fail_count unknown_count fail_rules ruleset_version"
     ).split()
     rows = list(reader)
-    assert len(rows) == 101
-    assert {row["ruleset_version"] for row in rows} == {f"fixture-{index}" for index in range(101)}
+    assert [row["ruleset_version"] for row in rows] == ["fixture-100"]
+    history = list(csv.DictReader(client.get(path + "&all_versions=true").content.decode("utf-8-sig").splitlines()))
+    assert len(history) == 101
+    assert [row["ruleset_version"] for row in history] == [f"fixture-{index}" for index in reversed(range(101))]
     filtered = list(csv.DictReader(client.get(path + "&mode=demo&min_risk=101")
                                    .content.decode("utf-8-sig").splitlines()))
     assert len(filtered) == 1
@@ -287,12 +338,53 @@ def test_assessments_export(client):
         "ruleset_version": "fixture-100",
     }
     list_path = "/api/v1/assessments"
+    assert client.get(list_path).json()[0]["ruleset_version"] == "fixture-100"
+    assert client.get(list_path, params={"limit": 1, "offset": 1}).json() == []
+    assert client.get(list_path, params={"all_versions": True, "limit": 1, "offset": 1}).json()[0][
+        "ruleset_version"] == "fixture-99"
     assessment, = client.get(list_path + "?min_risk=101").json()
     assert assessment["risk_score"] == 145
     assert client.get(list_path + "?min_risk=146").json() == []
     assert client.get(list_path + "?min_risk=-1").status_code == 422
     assert client.get(path + "&min_risk=-1").status_code == 422
     assert len(client.get(path + "&mode=live").text.splitlines()) == 1
+
+    for params, expected in (
+        ({"q": " EXAMPLE ", "failed_rule": "rule-a"}, ["fixture-100"]),
+        ({"q": "example", "failed_rule": "rule-b"}, []),
+        ({"q": "missing", "failed_rule": "rule-a"}, []),
+        ({"failed_rule": "old-only"}, []),
+        ({"failed_rule": "old-only", "all_versions": True}, ["fixture-99"]),
+        ({"q": "%"}, []),
+        ({"q": "exam_le"}, []),
+        ({"q": "example\\"}, []),
+    ):
+        assert [row["ruleset_version"] for row in client.get(list_path, params=params).json()] == expected
+        exported = client.get("/api/v1/assessments/export", params=params)
+        assert [row["ruleset_version"] for row in csv.DictReader(exported.content.decode("utf-8-sig").splitlines())] == expected
+
+    details, = client.get(f"/api/v1/scan-jobs/{job['id']}/results").json()
+    assert [row["ruleset_version"] for row in details["evaluations"]] == [
+        f"fixture-{index}" for index in reversed(range(101))
+    ]
+    monkeypatch.setattr(main, "ASSESSMENT_EXPORT_LIMIT", 1)
+    assert "x-truncated" not in client.get(path).headers
+    truncated = client.get(path + "&all_versions=true")
+    assert truncated.headers["x-truncated"] == "true"
+    kept, note = csv.DictReader(truncated.content.decode("utf-8-sig").splitlines())
+    assert kept["ruleset_version"] == "fixture-100"
+    assert "Ghi chú" in note["domain"] and not note["result_id"]
+
+
+def test_html_shows_latest_assessment_before_collapsed_history(report):
+    evaluations = report["results"][0]["evaluations"]
+    evaluations.append({"ruleset_version": "previous-rules", "risk_score": 80,
+                        "findings": [{"rule_id": "legacy-finding", "status": "fail"}]})
+    output = html_report(report)
+    latest, history = output.split("<details><summary>Lần chấm trước (bộ quy tắc cũ)</summary>", 1)
+    history = history.split("</details>", 1)[0]
+    assert "<h3>Bộ quy tắc test-rules</h3>" in latest and "<h3>Kết quả theo chủ đề</h3>" in latest
+    assert "<h3>Bộ quy tắc previous-rules</h3>" in history and "legacy-finding" in history
 
 
 def test_html_p256_ca_advisory_only_when_flagged(report):

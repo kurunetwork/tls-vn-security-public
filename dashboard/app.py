@@ -12,6 +12,8 @@ from dashboard.statistics import show_statistics
 from reports.remediation import snippet_for
 from reports.risks import risk_for
 from dashboard.labels import (
+    EVALUATION_DIFF_LABELS,
+    EVALUATION_DIFF_WARNINGS,
     FINDING_STATUS_LABELS,
     FINDING_STATUS_MEANINGS,
     GLOSSARY,
@@ -35,10 +37,11 @@ from dashboard.view import (
     assessment_ip,
     baseline_date_text,
     baseline_percentile_caption,
+    certificate_summary,
     collect_import_targets,
     coverage_percent,
+    diff_evaluations,
     evidence_reason,
-    filter_assessments,
     filter_glossary,
     finding_label,
     finding_row,
@@ -314,7 +317,7 @@ def show_finding(finding):
         st.caption("Nguồn: " + " · ".join(f"[{title}]({url})" for title, url in risk["sources"]))
 
 
-def show_fix_snippets(findings):
+def show_fix_snippets(findings, evaluation_id):
     failing = [item for item in findings if item["status"] == "fail" and not is_out_of_scope(item)]
     choices = {item["rule_id"]: item for item in failing if snippet_for(item["rule_id"])}
     if not choices:
@@ -323,7 +326,7 @@ def show_fix_snippets(findings):
         "Xem cách sửa cho quy tắc",
         list(choices),
         format_func=lambda key: f"{RULE_LABELS.get(key, key)} · {key}",
-        key=f"fix-{failing[0].get('evaluation_id', '')}",
+        key=f"fix-{evaluation_id}",
     )
     snippet = snippet_for(rule_id)
     if snippet.get("note"):
@@ -339,7 +342,14 @@ def show_fix_snippets(findings):
     st.caption("Thử trên môi trường thử nghiệm (staging) trước, kiểm tra cú pháp (nginx -t / apachectl configtest) rồi mới áp dụng.")
 
 
-def show_evaluation(evaluation, baseline_date=None, result_id=None):
+def show_evaluation(evaluation, baseline_date=None, result_id=None, historical=False):
+    def section(label, expanded=False):
+        if historical:
+            container = st.container(border=True)
+            container.markdown(label)
+            return container
+        return st.expander(label, expanded=expanded)
+
     coverage = evaluation.get("coverage") or {}
     findings = sorted_findings(evaluation["findings"])
     measured = [finding for finding in findings if not is_out_of_scope(finding)]
@@ -357,7 +367,7 @@ def show_evaluation(evaluation, baseline_date=None, result_id=None):
         level_label, level_tone = risk_level_info(score)
         st.markdown(f"Mức rủi ro quan sát: {status_badge_md(level_tone, f'{STATUS_ICONS[level_tone]} {level_label}')}")
         st.caption(RISK_LEVEL_LEGEND)
-        percentile_params = {"mode": "baseline", "risk_score": score}
+        percentile_params = {"mode": "baseline", "risk_score": score, "evaluation_id": evaluation["id"]}
         if result_id:
             percentile_params["result_id"] = result_id
         comparison = api("GET", "/statistics/percentile", params=percentile_params)
@@ -381,9 +391,9 @@ def show_evaluation(evaluation, baseline_date=None, result_id=None):
             f"({mandatory_count} bắt buộc, {rec_count} khuyến nghị), {pass_count} đạt và "
             f"{unknown_count} chưa đủ dữ liệu trong phạm vi đo."
         )
-        with st.expander(f"Cần xử lý trước ({len(action_rows)} quy tắc không đạt)", expanded=True):
+        with section(f"Cần xử lý trước ({len(action_rows)} quy tắc không đạt)", expanded=True):
             st.dataframe(style_priority_table(action_rows), hide_index=True, width="stretch")
-            show_fix_snippets(findings)
+            show_fix_snippets(findings, evaluation["id"])
     else:
         st.markdown(
             f"Tóm tắt nhanh: {pass_count} quy tắc đạt, 0 không đạt và "
@@ -405,7 +415,7 @@ def show_evaluation(evaluation, baseline_date=None, result_id=None):
         title = f"{status_badge_md(topic['status'])} **{topic['label']}**"
         if counts_text:
             title += f" — {counts_text}"
-        with st.expander(title, expanded=(topic["key"] == first_fail_topic_key)):
+        with section(title, expanded=(topic["key"] == first_fail_topic_key)):
             st.caption(topic["description"])
             in_scope = [finding for finding in topic["findings"] if not is_out_of_scope(finding)]
             if in_scope:
@@ -442,7 +452,7 @@ def show_evaluation(evaluation, baseline_date=None, result_id=None):
                         st.write(OUT_OF_SCOPE[oos["rule_id"]])
                         st.caption(f"Kết quả đo được (không tính vào đánh giá): {raw_label}")
 
-    with st.expander(f"Tất cả quy tắc ({len(findings)})", expanded=False):
+    with section(f"Tất cả quy tắc ({len(findings)})"):
         if findings:
             all_rows = []
             for finding in findings:
@@ -912,6 +922,83 @@ def render_statistics():
     show_statistics(api)
 
 
+def comparison_evaluation(job_id, report, label, key):
+    results = report["results"] if job_id == report["job"]["id"] else api("GET", f"/scan-jobs/{job_id}/results")
+    if results is None:
+        return None
+    evaluated = {result["id"]: result for result in results if result.get("evaluations")}
+    if not evaluated:
+        st.caption(f"{label} chưa có đánh giá quy tắc.")
+        return None
+    result_id = next(iter(evaluated))
+    if len(evaluated) > 1:
+        labels = {}
+        for item, result in evaluated.items():
+            session = session_summary(result["normalized"], result["endpoint"], result["finished_at"])
+            labels[item] = f'{session["Điểm đo"]} · {session["Thời điểm đo"]} · {item[:8]}'
+        result_id = st.selectbox(
+            f"Điểm đo · {label}", list(evaluated), key=key, format_func=labels.__getitem__,
+        )
+    result = evaluated[result_id]
+    return {
+        **result["evaluations"][0],
+        "mode": (result.get("parameters") or {}).get("mode"),
+        "endpoint": result.get("endpoint"),
+    }
+
+
+def show_comparison(report):
+    jobs = {}
+    domain_id = report["domain"]["id"]
+    offset = 0
+    while True:
+        page = api("GET", "/scan-jobs", params={
+            "domain_id": domain_id, "status": "completed", "newest_first": True, "limit": 100, "offset": offset,
+        })
+        if page is None:
+            return
+        jobs.update((job["id"], job) for job in page)
+        if len(page) < 100:
+            break
+        offset += len(page)
+    if len(jobs) < 2:
+        return
+
+    current = report["job"]["id"]
+    options = list(jobs)
+    labels = {job_id: job_selector_label(job, index)
+              for index, (job_id, job) in enumerate(jobs.items(), start=1)}
+    with st.expander("So sánh hai lượt đo"):
+        after_id = st.selectbox(
+            "Lượt so sánh", options, index=options.index(current) if current in jobs else 0,
+            format_func=labels.__getitem__, key=f"compare_after_{current}",
+        )
+        before_id = st.selectbox(
+            "Lượt gốc", [job_id for job_id in options if job_id != after_id], index=None,
+            format_func=labels.__getitem__, key=f"compare_before_{current}_{after_id}",
+            placeholder="Chọn lượt gốc",
+        )
+        if before_id is None:
+            return
+        before = comparison_evaluation(before_id, report, "Lượt gốc", f"compare_base_endpoint_{before_id}")
+        after = comparison_evaluation(after_id, report, "Lượt so sánh", f"compare_endpoint_{after_id}")
+        if before is None or after is None:
+            return
+        diff = diff_evaluations(before, after)
+        for warning in diff["warnings"]:
+            st.warning(EVALUATION_DIFF_WARNINGS[warning])
+        delta = diff["risk_score_delta"]
+        delta_text = ("+" if delta is not None and delta > 0 else "") + format_risk_score(delta, missing=MISSING)
+        st.text(f"Chênh lệch điểm rủi ro so với lượt gốc · {delta_text}")
+        if not any(diff["groups"].values()):
+            st.caption("Chưa ghi nhận thay đổi thuộc bốn nhóm so sánh.")
+        for group, rules in diff["groups"].items():
+            if rules:
+                st.markdown(f"**{EVALUATION_DIFF_LABELS[group]} ({len(rules)})**")
+                st.text("\n".join(f"{RULE_LABELS[rule]} · {rule}" if rule in RULE_LABELS else rule
+                                  for rule in rules))
+
+
 def render_results():
     show_page_header("Kết quả & báo cáo", "Tra cứu đánh giá theo endpoint, xem chi tiết 8 chủ đề và tải báo cáo HTML/CSV/JSON.")
     show_mode_notice(mode)
@@ -922,55 +1009,57 @@ def render_results():
         "Tìm theo tên miền",
         placeholder="Ví dụ: portal.example.vn",
         key="assessments_domain_filter",
-    )
+    ).strip()
     risk = risk_col.slider("Điểm rủi ro quan sát tối thiểu", 0, 300, 0)
     data_mode = mode_col.selectbox("Nguồn dữ liệu", ["Tất cả", "demo", "live", "baseline"], format_func=mode_label)
+    failed_rule = st.selectbox(
+        "Quy tắc không đạt", [None, *sorted(RULE_LABELS)],
+        format_func=lambda rule: "Tất cả" if rule is None else f"{RULE_LABELS[rule]} · {rule}",
+    )
     filters = {}
     if risk > 0:
         filters["min_risk"] = risk
     if data_mode != "Tất cả":
         filters["mode"] = data_mode
+    if domain_query:
+        filters["q"] = domain_query
+    if failed_rule is not None:
+        filters["failed_rule"] = failed_rule
     assessments = api("GET", "/assessments", params={**filters, "limit": 100}) or []
-    filtered_assessments = filter_assessments(assessments, domain_query)
     if assessments:
-        if filtered_assessments:
-            picked = st.dataframe(
-                style_assessments_table(filtered_assessments),
-                hide_index=True,
-                width="stretch",
-                placeholder=MISSING_SHORT,
-                on_select="rerun",
-                selection_mode="single-row",
-                key="assessments_table",
-                column_config={
-                    "Điểm rủi ro": st.column_config.NumberColumn(
-                        help="Tổng điểm rủi ro theo quy tắc không đạt; có thể vượt 100.",
-                    ),
-                    "Mức rủi ro": st.column_config.TextColumn(help=RISK_LEVEL_LEGEND),
-                    **{STANDARD_LABELS[key]: st.column_config.TextColumn(help=STANDARD_COLUMN_HELP[key])
-                       for key in ("nist-2019", "bsi-2026")},
-                },
-            )
-            st.caption("Bấm vào một dòng để xem chi tiết từng quy tắc NIST/BSI của lượt quét đó ở phần Chi tiết lượt quét bên dưới.")
-            with st.expander("Cách đọc cột NIST SP 800-52r2 và BSI TR-02102-2"):
-                for key in ("nist-2019", "bsi-2026"):
-                    st.markdown(f"- **{STANDARD_LABELS[key]}:** {STANDARD_COLUMN_HELP[key]}")
-                st.markdown("**Ý nghĩa từng nhãn trong hai cột này:**")
-                for status, label in SUMMARY_STATUS_LABELS.items():
-                    st.markdown(f"- **{label}:** {SUMMARY_STATUS_MEANINGS[status]}")
-                st.caption("Bắt buộc là câu \"shall/must\" trong văn bản; khuyến nghị là \"should/recommended\". "
-                           "Nhãn chỉ nói về các quy tắc đo được từ bên ngoài, không phải chứng nhận tuân thủ.")
-            rows = picked.selection.rows
-            job_id = filtered_assessments[rows[0]].get("job_id") if rows else None
-            # Apply a row pick once, so the job selector below still works afterwards.
-            if job_id and job_id != st.session_state.get("_table_pick"):
-                st.session_state["_table_pick"] = job_id
-                st.session_state["selected_job_id"] = job_id
-                st.session_state.pop("_applied_job_id", None)
-            if domain_query.strip():
-                st.caption(f"Hiển thị {len(filtered_assessments)}/{len(assessments)} đánh giá đã tải khớp tên miền.")
-        else:
-            st.caption("Không có đánh giá nào trong danh sách đã tải khớp tên miền này.")
+        picked = st.dataframe(
+            style_assessments_table(assessments),
+            hide_index=True,
+            width="stretch",
+            placeholder=MISSING_SHORT,
+            on_select="rerun",
+            selection_mode="single-row",
+            key=f"assessments_table-{urlencode(filters)}",
+            column_config={
+                "Điểm rủi ro": st.column_config.NumberColumn(
+                    help="Tổng điểm rủi ro theo quy tắc không đạt; có thể vượt 100.",
+                ),
+                "Mức rủi ro": st.column_config.TextColumn(help=RISK_LEVEL_LEGEND),
+                **{STANDARD_LABELS[key]: st.column_config.TextColumn(help=STANDARD_COLUMN_HELP[key])
+                   for key in ("nist-2019", "bsi-2026")},
+            },
+        )
+        st.caption("Bấm vào một dòng để xem chi tiết từng quy tắc NIST/BSI của lượt quét đó ở phần Chi tiết lượt quét bên dưới.")
+        with st.expander("Cách đọc cột NIST SP 800-52r2 và BSI TR-02102-2"):
+            for key in ("nist-2019", "bsi-2026"):
+                st.markdown(f"- **{STANDARD_LABELS[key]}:** {STANDARD_COLUMN_HELP[key]}")
+            st.markdown("**Ý nghĩa từng nhãn trong hai cột này:**")
+            for status, label in SUMMARY_STATUS_LABELS.items():
+                st.markdown(f"- **{label}:** {SUMMARY_STATUS_MEANINGS[status]}")
+            st.caption("Bắt buộc là câu \"shall/must\" trong văn bản; khuyến nghị là \"should/recommended\". "
+                       "Nhãn chỉ nói về các quy tắc đo được từ bên ngoài, không phải chứng nhận tuân thủ.")
+        rows = picked.selection.rows
+        job_id = assessments[rows[0]].get("job_id") if rows and rows[0] < len(assessments) else None
+        # Apply a row pick once, so the job selector below still works afterwards.
+        if job_id and job_id != st.session_state.get("_table_pick"):
+            st.session_state["_table_pick"] = job_id
+            st.session_state["selected_job_id"] = job_id
+            st.session_state.pop("_applied_job_id", None)
         export_query = urlencode({"format": "csv", **filters})
         if st.button("Chuẩn bị CSV tổng hợp"):
             st.session_state.pop("batch_csv", None)
@@ -1034,6 +1123,13 @@ def render_results():
         report = api("GET", f'/scan-jobs/{selected["id"]}/report')
         if report:
             st.subheader(report["domain"]["name"])
+            if st.button("Quét lại tên miền này"):
+                created = api("POST", "/scan-jobs", json={
+                    "domain_id": report["domain"]["id"], "config": selected.get("config") or {},
+                })
+                if created is not None:
+                    st.success("Đã đưa lượt quét lại vào hàng chờ.")
+            show_comparison(report)
             if selected["error"]:
                 st.error(selected["error"]["message"])
             with st.expander("Lịch sử tác vụ"):
@@ -1050,13 +1146,19 @@ def render_results():
                 st.caption("Lượt quét này chưa có kết quả quan sát.")
             for result in report["results"]:
                 result_mode = (result.get("parameters") or {}).get("mode") or "live"
-                session = session_summary(result["normalized"] or {}, result["endpoint"] or {}, result["finished_at"])
+                normalized = result["normalized"] or {}
+                session = session_summary(normalized, result["endpoint"] or {}, result["finished_at"])
                 address = session["Điểm đo"]
                 if address == MISSING and session["Cổng"] != MISSING:
                     address = f'Chưa có địa chỉ IP · Cổng {session["Cổng"]}'
                 st.markdown(f'**{address} · {mode_label(result_mode)}**')
                 st.caption(f'Thời điểm đo · {session["Thời điểm đo"]}')
                 st.write(f'{session["Phiên bản TLS"]} · Bộ mã {session["Bộ mã"]} · Chứng chỉ {session["Chứng chỉ"].lower()}')
+                certificate = certificate_summary(normalized, normalized.get("observed_at") or result["finished_at"])
+                with st.container(border=True):
+                    st.markdown("**Chứng chỉ máy chủ**")
+                    for label, value in certificate.items():
+                        st.text(f"{label} · {value}")
                 if result_mode == "demo":
                     st.info(
                         f"{mode_label('demo')}: dữ liệu tổng hợp để thử luồng, "
@@ -1071,12 +1173,18 @@ def render_results():
                     st.info(f"{mode_label(result_mode)}: không phải phép đo trực tiếp mới.")
                 if result["error"]:
                     st.info(result["error"]["message"])
-                if ((result["normalized"] or {}).get("observation_fields") or {}).get("chain_ca_p256") is True:
+                if (normalized.get("observation_fields") or {}).get("chain_ca_p256") is True:
                     st.warning(P256_CA_ADVISORY)
-                if not result["evaluations"]:
+                evaluations = result["evaluations"]
+                if evaluations:
+                    show_evaluation(evaluations[0], result_id=result.get("id"))
+                    if len(evaluations) > 1:
+                        with st.expander("Lần chấm trước (bộ quy tắc cũ)"):
+                            for evaluation in evaluations[1:]:
+                                st.markdown(f'**Bộ quy tắc {evaluation["ruleset_version"]}**')
+                                show_evaluation(evaluation, result_id=result.get("id"), historical=True)
+                else:
                     st.caption("Chưa có đánh giá quy tắc cho kết quả này.")
-                for evaluation in result["evaluations"]:
-                    show_evaluation(evaluation, result_id=result.get("id"))
                 with st.expander("Dữ liệu chuẩn hóa (JSON)"):
                     st.json({"endpoint": result["endpoint"], "normalized": result["normalized"]}, expanded=False)
                 with st.expander("Dữ liệu thô (JSON)"):

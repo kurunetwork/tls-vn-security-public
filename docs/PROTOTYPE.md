@@ -74,7 +74,7 @@ Không có đánh giá nào trả full_compliance=pass: trường này luôn not
 | --- | --- |
 | GET /api/v1/settings | demo/live và cờ prototype, không lộ URL/mật khẩu CSDL |
 | GET /api/v1/summary | Số domain, job theo trạng thái, observation/finding; gồm mọi lần chạy |
-| GET /api/v1/assessments | Danh sách đánh giá endpoint, lọc mode và min_risk, limit/offset |
+| GET /api/v1/assessments | Danh sách đánh giá endpoint (mặc định bản chấm mới nhất mỗi kết quả), lọc mode, min_risk, q (tên miền), failed_rule, all_versions, limit/offset |
 | GET /api/v1/scan-jobs/{id}/results | Raw, normalized, tool/version/error, evaluations/findings |
 | GET /api/v1/scan-jobs/{id}/report?format=json hoặc csv hoặc html | Báo cáo có nhãn nguồn, evidence, ruleset và giới hạn |
 | GET /api/v1/templates/nginx hoặc apache | Mẫu cấu hình tham khảo, không tự áp dụng |

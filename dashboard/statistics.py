@@ -1,7 +1,7 @@
 import altair as alt
 import streamlit as st
 
-from dashboard.labels import RULE_LABELS, STANDARD_LABELS, SUMMARY_STATUS_LABELS
+from dashboard.labels import RULE_LABELS, STANDARD_LABELS, SUFFIX_INDICATOR_LABELS, SUMMARY_STATUS_LABELS
 from dashboard.view import MISSING, baseline_date_text, format_int, format_risk_score, mode_label
 
 
@@ -25,6 +25,19 @@ def indicator_value(indicator, total=None):
         # A share over a small measured subset must not read as a share of every domain.
         value += f' ({indicator["measured"]:,}/{total:,} có dữ liệu)'.replace(",", ".")
     return value
+
+
+def suffix_rows(by_suffix):
+    rows = []
+    for suffix, group in by_suffix.items():
+        row = {"Hậu tố": suffix, "Số tên miền": group["domains"]}
+        for key, label in SUFFIX_INDICATOR_LABELS.items():
+            indicator = group[key]
+            count = format_int(indicator["count"])
+            measured = format_int(indicator["measured"])
+            row[label] = f"{indicator_value(indicator)} ({count}/{measured})"
+        rows.append(row)
+    return rows
 
 
 def show_bars(title, rows, category_title, value_title="Số tên miền", detail_tooltips=()):
@@ -79,6 +92,14 @@ def show_statistics(api):
                    for key in ("tls13_supported", "hsts") if 0 < data[key]["measured"] < data["domains"]]
         if partial:
             st.caption("Tỷ lệ chỉ tính trên các tên miền có dữ liệu cho chỉ số đó: " + "; ".join(partial) + ".")
+
+        if data.get("by_suffix"):
+            st.subheader("Thống kê theo hậu tố tên miền .vn")
+            st.table(suffix_rows(data["by_suffix"]))
+            st.caption("Mẫu không ngẫu nhiên. Tỷ lệ tính trên số tên miền đo được. "
+                       "Trong ngoặc là số tên miền có đặc tính đó / số đo được. "
+                       "TLS 1.0 hoặc 1.1 chỉ tính khi đo được cả hai phiên bản. "
+                       "P-256 chỉ thấy CA trong chuỗi máy chủ gửi.")
 
         show_bars("Phiên bản TLS đàm phán", [
             {"label": TLS_LABELS.get(version, version), **counts}

@@ -137,7 +137,7 @@ chỉ dành cho phát triển/worker nội bộ; chưa có xác thực và khôn
 | GET | /api/v1/scan-jobs | Mảng job; lọc domain_id/status; limit/offset như domains |
 | GET | /api/v1/scan-jobs/{id} | Job, config, error, timestamps và revision hoặc 404 |
 | GET | /api/v1/scan-jobs/{id}/events | Lịch sử theo revision tăng dần hoặc 404 |
-| PATCH | /api/v1/scan-jobs/{id}/status | `{ "status": "running", "expected_revision": 1 }` → 200 job; 409 sai trạng thái/revision |
+| PATCH | /api/v1/scan-jobs/{id}/status | `{ "status": "failed", "expected_revision": 1 }` → 200 job (client chỉ được hủy job queued/running; running/completed do worker đặt); 409 sai trạng thái/revision |
 
 Schema đầy đủ sinh từ Pydantic tại `/openapi.json`, giao diện thử tại `/docs`.
 Lỗi nghiệp vụ có `{ "detail": "..." }`; lỗi schema 422 có mảng detail của FastAPI.

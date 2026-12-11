@@ -1,16 +1,21 @@
 """Prepare assessment data for display without depending on Streamlit."""
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 import json
 import math
 import os
 import unicodedata
 from zoneinfo import ZoneInfo
 
+from cryptography import x509
+from cryptography.x509.oid import NameOID
+
 from dashboard.labels import (
+    CERTIFICATE_EXPIRY_LABELS,
     CONDITION_LABELS,
     CONDITION_VALUE_LABELS,
     EVIDENCE_REASONS,
+    EVALUATION_DIFF_LABELS,
     FINDING_STATUS_LABELS,
     MODE_LABELS,
     OUT_OF_SCOPE,
@@ -388,14 +393,6 @@ def assessment_ip(assessment):
     return str(ip) if ip else None
 
 
-def filter_assessments(assessments, query=""):
-    """Filter loaded assessment rows by case-insensitive substring on domain name."""
-    needle = (query or "").strip().casefold()
-    if not needle:
-        return list(assessments)
-    return [item for item in assessments if needle in str(item.get("domain") or "").casefold()]
-
-
 def overview_row(assessment, include_ip=False):
     coverage = assessment.get("coverage") or {}
     standards = coverage.get("standards") or {}
@@ -428,6 +425,92 @@ def session_summary(normalized, endpoint, finished_at):
         "Phiên bản TLS": format_value(normalized.get("negotiated_version")),
         "Bộ mã": format_value(normalized.get("negotiated_cipher")),
         "Chứng chỉ": certificate.get(verified, MISSING),
+    }
+
+
+def _certificate_names(value):
+    if not isinstance(value, str) or not value.strip() or value.strip().lower() == "n/a":
+        return {}
+    if "=" not in value:
+        # The historical importer stores the issuer common name directly.
+        return {NameOID.COMMON_NAME: value.strip()}
+    try:
+        name = x509.Name.from_rfc4514_string(value)
+    except ValueError:
+        return {}
+    return {attribute.oid: attribute.value for attribute in reversed(list(name))}
+
+
+def certificate_summary(normalized, observed_at):
+    """Describe the leaf certificate using its recorded observation time."""
+    certificate = normalized.get("certificate") or {}
+    issuer = _certificate_names(certificate.get("issuer"))
+    subject = _certificate_names(certificate.get("subject"))
+    fields = normalized.get("observation_fields") or {}
+    bits = fields.get("certificate_key_bits")
+    key = " · ".join(str(value) for value in (
+        fields.get("certificate_key_algorithm"), f"{bits} bit" if bits is not None else None,
+        fields.get("certificate_curve"),
+    ) if value)
+    status = days = expiry_text = MISSING
+    try:
+        expiry = _parse_local_datetime(certificate.get("not_after"))
+        if expiry:
+            expiry_text = observed_time(expiry)
+        observed = _parse_local_datetime(observed_at)
+        if expiry and observed and expiry.tzinfo and observed.tzinfo:
+            remaining = expiry.astimezone(timezone.utc) - observed.astimezone(timezone.utc)
+            days = format_int(math.ceil(remaining / timedelta(days=1)))
+            expiry_status = "valid"
+            if remaining <= timedelta(0):
+                expiry_status = "expired"
+            elif remaining <= timedelta(days=30):
+                expiry_status = "expiring"
+            status = CERTIFICATE_EXPIRY_LABELS[expiry_status]
+    except (ValueError, OverflowError):
+        pass
+    return {
+        "CA": issuer.get(NameOID.ORGANIZATION_NAME) or issuer.get(NameOID.COMMON_NAME) or MISSING,
+        "Chủ thể / CN": subject.get(NameOID.COMMON_NAME) or (certificate["subject"] if subject else MISSING),
+        "Khóa công khai": key or MISSING,
+        "Hết hạn": expiry_text,
+        "Số ngày còn lại tại lúc đo": days,
+        "Trạng thái tại lúc đo": status,
+    }
+
+
+def diff_evaluations(before, after):
+    """Compare two latest evaluations with mode and endpoint from their results."""
+    transitions = {
+        ("fail", "pass"): "fixed",
+        ("fail", "not_applicable"): "fixed",
+        ("pass", "fail"): "regressed",
+        ("unknown", "pass"): "newly_measured",
+        ("unknown", "fail"): "newly_measured",
+        ("pass", "unknown"): "no_longer_measured",
+        ("fail", "unknown"): "no_longer_measured",
+    }
+    old = {finding["rule_id"]: finding["status"] for finding in before.get("findings") or []}
+    new = {finding["rule_id"]: finding["status"] for finding in after.get("findings") or []}
+    groups = {group: [] for group in EVALUATION_DIFF_LABELS}
+    for rule in sorted(old.keys() & new.keys()):
+        group = transitions.get((old[rule], new[rule]))
+        if group:
+            groups[group].append(rule)
+
+    warnings = []
+    if (before.get("mode") or "live") != (after.get("mode") or "live"):
+        warnings.append("mode")
+    old_ip, new_ip = assessment_ip(before), assessment_ip(after)
+    if old_ip and new_ip and old_ip != new_ip:
+        warnings.append("ip")
+    if before.get("ruleset_version") != after.get("ruleset_version"):
+        warnings.append("ruleset_version")
+    old_score, new_score = before.get("risk_score"), after.get("risk_score")
+    return {
+        "groups": groups,
+        "risk_score_delta": new_score - old_score if old_score is not None and new_score is not None else None,
+        "warnings": warnings,
     }
 
 

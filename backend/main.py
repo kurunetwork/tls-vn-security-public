@@ -36,16 +36,32 @@ Offset = Annotated[int, Query(ge=0)]
 MinRisk = Annotated[int | None, Query(ge=0)]
 AssessmentMode = Literal["demo", "live", "baseline"]
 StatisticsMode = Literal["live", "baseline"]
+ASSESSMENT_EXPORT_LIMIT = 10_000
 
 
-def assessment_query(min_risk, mode):
+def assessment_query(min_risk, mode, all_versions=False, q=None, failed_rule=None):
     query = (select(Evaluation, ScanResult, Domain.name).join(ScanResult, Evaluation.result_id == ScanResult.id)
              .join(ScanJob, ScanResult.job_id == ScanJob.id).join(Domain, ScanJob.domain_id == Domain.id))
+    if not all_versions:
+        ranked = select(Evaluation.id, func.row_number().over(
+            partition_by=Evaluation.result_id,
+            order_by=(Evaluation.created_at.desc(), Evaluation.id.desc()),
+        ).label("position")).subquery()
+        query = query.join(ranked, ranked.c.id == Evaluation.id).where(ranked.c.position == 1)
     if min_risk is not None:
         query = query.where(Evaluation.risk_score >= min_risk)
     if mode is not None:
         query = query.where(func.coalesce(ScanResult.parameters["mode"].as_string(), "live") == mode)
-    return query.order_by(Evaluation.created_at.desc(), Evaluation.id)
+    q = (q or "").strip()
+    if q:
+        escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(Domain.name.ilike(f"%{escaped}%", escape="\\"))
+    if failed_rule is not None:
+        failed = select(Finding.id).where(
+            Finding.evaluation_id == Evaluation.id, Finding.rule_id == failed_rule, Finding.status == "fail",
+        )
+        query = query.where(failed.exists())
+    return query.order_by(Evaluation.created_at.desc(), Evaluation.id.desc())
 
 
 def require_job(session, job_id):
@@ -103,13 +119,15 @@ def create_app(settings: Settings | None = None):
 
     @api.get("/statistics/percentile")
     def statistics_percentile(db: DB, risk_score: Annotated[float, Query(ge=0, allow_inf_nan=False)],
-                              mode: StatisticsMode = "baseline", result_id: str | None = None):
-        return risk_percentile(db, mode, risk_score, result_id)
+                              mode: StatisticsMode = "baseline", result_id: str | None = None,
+                              evaluation_id: str | None = None):
+        return risk_percentile(db, mode, risk_score, result_id, evaluation_id)
 
     @api.get("/assessments")
     def assessments(db: DB, min_risk: MinRisk = None, mode: AssessmentMode | None = None,
-                    limit: Limit = 50, offset: Offset = 0):
-        rows = db.execute(assessment_query(min_risk, mode).limit(limit).offset(offset))
+                    limit: Limit = 50, offset: Offset = 0, all_versions: bool = False,
+                    q: str | None = None, failed_rule: str | None = None):
+        rows = db.execute(assessment_query(min_risk, mode, all_versions, q, failed_rule).limit(limit).offset(offset))
         return [{"domain": name, "job_id": result.job_id, "result_id": result.id,
                  "mode": result.parameters.get("mode", "live"), "observed_at": result.finished_at,
                  "risk_score": evaluation.risk_score, "coverage": evaluation.coverage,
@@ -117,11 +135,14 @@ def create_app(settings: Settings | None = None):
 
     @api.get("/assessments/export")
     def export_assessments(db: DB, format: Literal["csv"] = "csv", min_risk: MinRisk = None,
-                           mode: AssessmentMode | None = None):
-        query = assessment_query(min_risk, mode).options(load_only(
+                           mode: AssessmentMode | None = None, all_versions: bool = False,
+                           q: str | None = None, failed_rule: str | None = None):
+        query = assessment_query(min_risk, mode, all_versions, q, failed_rule).options(load_only(
             ScanResult.job_id, ScanResult.parameters, ScanResult.finished_at, ScanResult.normalized, ScanResult.endpoint,
         ))
-        rows = db.execute(query.limit(10_000)).all()
+        rows = db.execute(query.limit(ASSESSMENT_EXPORT_LIMIT + 1)).all()
+        truncated = len(rows) > ASSESSMENT_EXPORT_LIMIT
+        rows = rows[:ASSESSMENT_EXPORT_LIMIT]
         ids = [evaluation.id for evaluation, _, _ in rows]
         findings = {}
         finding_query = (
@@ -133,8 +154,11 @@ def create_app(settings: Settings | None = None):
             batch = finding_query.where(Finding.evaluation_id.in_(ids[start:start + 500]))
             for evaluation_id, rule_id, status in db.execute(batch):
                 findings.setdefault(evaluation_id, []).append((rule_id, status))
-        return Response(content=csv_assessments(rows, findings), media_type="text/csv",
-                        headers={"Content-Disposition": f'attachment; filename="tls-assessments.{format}"'})
+        headers = {"Content-Disposition": f'attachment; filename="tls-assessments.{format}"'}
+        if truncated:
+            headers["X-Truncated"] = "true"
+        return Response(content=csv_assessments(rows, findings, truncated=truncated), media_type="text/csv",
+                        headers=headers)
 
     @app.get("/ready")
     def ready(db: DB):
@@ -229,16 +253,12 @@ def create_app(settings: Settings | None = None):
     @api.patch("/scan-jobs/{job_id}/status", response_model=JobRead)
     def transition_job(job_id: UUID, body: JobTransition, db: DB):
         job = require_job(db, job_id)
-        allowed = {"queued": {"running", "failed"}, "running": {"completed", "failed"}}
-        if job.revision != body.expected_revision or body.status not in allowed.get(job.status, set()):
+        if job.revision != body.expected_revision or job.status not in {"queued", "running"} or body.status != "failed":
             raise HTTPException(409, "Trạng thái hoặc revision không còn phù hợp")
         job.status = body.status
         job.error = body.error.model_dump() if body.error else None
         timestamp = now()
-        if body.status == "running":
-            job.started_at = timestamp
-        else:
-            job.finished_at = timestamp
+        job.finished_at = timestamp
         try:
             db.flush()  # Versioned UPDATE detects competing worker transitions.
             db.add(JobEvent(job_id=job.id, revision=job.revision, status=job.status,

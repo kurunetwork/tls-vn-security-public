@@ -1,11 +1,14 @@
 from collections import Counter
 
 from sqlalchemy import func, null, select
+from sqlalchemy.orm import aliased
 
-from backend.models import Evaluation, Finding, ScanJob, ScanResult
+from backend.models import Domain, Evaluation, Finding, ScanJob, ScanResult
 from rules.engine import KNOWN, OUT_OF_SCOPE_RULES
 
 RISK_BINS = ("0", "1-19", "20-39", "40-59", "60-79", "80+", "null")
+SUFFIXES = (".gov.vn", ".edu.vn", ".com.vn", "khác")
+SUFFIX_INDICATORS = ("legacy_tls_accepted", "tls13_supported", "hsts", "chain_ca_p256")
 
 
 def risk_bin(score):
@@ -20,11 +23,12 @@ def latest_evaluations(mode):
         select(Evaluation.id, Evaluation.result_id, Evaluation.risk_score,
                func.row_number().over(
                    partition_by=ScanJob.domain_id,
-                   order_by=(Evaluation.created_at.desc(), Evaluation.id),
+                   order_by=(ScanResult.finished_at.desc(), Evaluation.created_at.desc(), Evaluation.id.desc()),
                ).label("position"))
         .join(ScanResult, ScanResult.id == Evaluation.result_id)
         .join(ScanJob, ScanJob.id == ScanResult.job_id)
-        .where(func.coalesce(ScanResult.parameters["mode"].as_string(), "live") == mode)
+        .where(func.coalesce(ScanResult.parameters["mode"].as_string(), "live") == mode,
+               ScanResult.status.not_in(("error", "timeout")))
         .subquery()
     )
     return select(ranked.c.id, ranked.c.result_id, ranked.c.risk_score).where(ranked.c.position == 1).cte()
@@ -32,6 +36,19 @@ def latest_evaluations(mode):
 
 def proportion(count, measured):
     return {"count": count, "measured": measured, "share": count / measured if measured else 0.0}
+
+
+def suffix_group(domain):
+    if not domain.endswith(".vn"):
+        return None
+    return next((suffix for suffix in SUFFIXES[:-1] if domain.endswith(suffix)), "khác")
+
+
+def legacy_tls_accepted(tls10, tls11):
+    # Match scripts/suffix_stats.sql: include only domains with both versions measured.
+    if tls10 is None or tls11 is None:
+        return None
+    return tls10 or tls11
 
 
 def quantile(sorted_values, fraction):
@@ -47,6 +64,7 @@ def statistics_payload(db, mode):
     latest = latest_evaluations(mode)
     normalized = ScanResult.normalized
     coverage = Evaluation.coverage
+    hsts_finding = aliased(Finding)
     observations = (
         select(latest.c.risk_score, ScanResult.finished_at,
                normalized["negotiated_version"].as_string(),
@@ -55,12 +73,18 @@ def statistics_payload(db, mode):
                coverage["ratio"].as_float(),
                coverage[("standards", "nist-2019", "status")].as_string(),
                coverage[("standards", "bsi-2026", "status")].as_string(),
+               Domain.name, normalized[("supported_versions", "TLSv1.1")].as_boolean(),
+               hsts_finding.status, normalized[("observation_fields", "chain_ca_p256")].as_boolean(),
                null(), null(), null())
         .join(ScanResult, ScanResult.id == latest.c.result_id)
         .join(Evaluation, Evaluation.id == latest.c.id)
+        .join(ScanJob, ScanJob.id == ScanResult.job_id)
+        .join(Domain, Domain.id == ScanJob.domain_id)
+        .outerjoin(hsts_finding, (hsts_finding.evaluation_id == latest.c.id)
+                   & (hsts_finding.rule_id == "rfc6797.hsts"))
     )
     finding_totals = (
-        select(*[null() for _ in range(8)], Finding.rule_id, Finding.status, func.count())
+        select(*[null() for _ in range(12)], Finding.rule_id, Finding.status, func.count())
         .join(latest, latest.c.id == Finding.evaluation_id)
         .group_by(Finding.rule_id, Finding.status)
     )
@@ -71,18 +95,33 @@ def statistics_payload(db, mode):
     tls10 = Counter()
     nist = Counter()
     bsi = Counter()
+    suffix_domains = Counter()
+    suffix_indicators = {suffix: {key: Counter() for key in SUFFIX_INDICATORS} for suffix in SUFFIXES}
+    hsts_statuses = {"pass": True, "fail": False}
     scores, coverages, dates = [], [], []
     # Both branches use the same snapshot and the same set of latest evaluations.
-    for score, date, version, supports13, accepts10, ratio, nist_status, bsi_status, rule, status, count in db.execute(
-        observations.union_all(finding_totals)
+    for (score, date, version, supports13, accepts10, ratio, nist_status, bsi_status,
+         domain, accepts11, hsts_status, chain_ca_p256, rule, status, count) in db.execute(
+            observations.union_all(finding_totals)
     ):
         if rule is not None:
             findings.setdefault(rule, {})[status] = count
             continue
         if version:
             versions[version] += 1
-        tls13[True if version == "TLSv1.3" else supports13] += 1
-        tls10[True if version == "TLSv1" else accepts10] += 1
+        supports13 = True if version == "TLSv1.3" else supports13
+        accepts10 = True if version == "TLSv1" else accepts10
+        tls13[supports13] += 1
+        tls10[accepts10] += 1
+        suffix = suffix_group(domain)
+        if suffix is not None:
+            suffix_domains[suffix] += 1
+            indicators = suffix_indicators[suffix]
+            accepts11 = True if version == "TLSv1.1" else accepts11
+            indicators["legacy_tls_accepted"][legacy_tls_accepted(accepts10, accepts11)] += 1
+            indicators["tls13_supported"][supports13] += 1
+            indicators["hsts"][hsts_statuses.get(hsts_status)] += 1
+            indicators["chain_ca_p256"][chain_ca_p256] += 1
         nist[nist_status or "NOT_ASSESSED"] += 1
         bsi[bsi_status or "NOT_ASSESSED"] += 1
         dates.append(date)
@@ -117,6 +156,13 @@ def statistics_payload(db, mode):
         "tls13_supported": proportion(tls13[True], tls13[True] + tls13[False]),
         "tls10_accepted": proportion(tls10[True], tls10[True] + tls10[False]),
         "hsts": proportion(hsts_pass, hsts_pass + hsts.get("fail", 0)),
+        "by_suffix": {
+            suffix: {"domains": suffix_domains[suffix], **{
+                key: proportion(counts[True], counts[True] + counts[False])
+                for key, counts in indicators.items()
+            }}
+            for suffix, indicators in suffix_indicators.items()
+        },
         "standards": {"nist-2019": nist, "bsi-2026": bsi},
         "risk_score": {"histogram": histogram, "median": percentiles["p50"], "percentiles": percentiles},
         "top_failing_rules": [{"rule_id": rule, **proportion(count, measured[rule])} for rule, count in failures[:10]],
@@ -147,16 +193,22 @@ def score_observations(db, evaluations):
     return list(observations.values())
 
 
-def risk_percentile(db, mode, score, result_id=None):
+def risk_percentile(db, mode, score, result_id=None, evaluation_id=None):
     dataset = score_observations(db, latest_evaluations(mode))
     reference = latest_evaluations("live")
-    if result_id is not None:
+    if result_id is not None or evaluation_id is not None:
         reference = (
             select(Evaluation.id, Evaluation.risk_score).join(ScanResult)
-            .where(Evaluation.result_id == result_id,
-                   func.coalesce(ScanResult.parameters["mode"].as_string(), "live") == "live")
-            .order_by(Evaluation.created_at.desc(), Evaluation.id).limit(1).cte()
+            .where(func.coalesce(ScanResult.parameters["mode"].as_string(), "live") == "live",
+                   ScanResult.status.not_in(("error", "timeout")))
         )
+        if result_id is not None:
+            reference = reference.where(Evaluation.result_id == result_id)
+        if evaluation_id is not None:
+            reference = reference.where(Evaluation.id == evaluation_id)
+        else:
+            reference = reference.order_by(Evaluation.created_at.desc(), Evaluation.id.desc()).limit(1)
+        reference = reference.cte()
     # Legacy clients only send a score. Require compatible coverage for every live match.
     reference = select(reference.c.id).where(reference.c.risk_score == score).cte()
     live = score_observations(db, reference)

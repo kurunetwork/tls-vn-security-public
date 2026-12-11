@@ -1,19 +1,20 @@
 from datetime import datetime, timezone
 
 from backend.models import Domain, Evaluation, Finding, ScanJob, ScanResult
+from backend.statistics import legacy_tls_accepted, suffix_group
 
 
 STATS = "/api/v1/statistics"
 
 
 def add_observation(db, domain_id, *, mode, day, score, normalized=None, ratio=0.5, hsts="unknown",
-                    model="fixture-v1", extra_rules=()):
+                    model="fixture-v1", extra_rules=(), status="success"):
     timestamp = datetime(2026, 4, day, tzinfo=timezone.utc)
     job = ScanJob(domain_id=domain_id, config={}, status="completed")
     db.add(job)
     db.flush()
     result = ScanResult(
-        job_id=job.id, status="success", endpoint={}, tool_name="fixture", tool_version="1",
+        job_id=job.id, status=status, endpoint={}, tool_name="fixture", tool_version="1",
         parameters={"mode": mode} if mode else {}, started_at=timestamp, finished_at=timestamp,
         raw={}, normalized=normalized or {},
     )
@@ -140,6 +141,54 @@ def test_percentile_rejects_different_risk_model_versions(client):
     assert data["comparable"] is False and "phiên bản" in data["reason"]
 
 
+def test_statistics_uses_latest_successful_observation_before_evaluation_date(client):
+    with client.app.state.sessions() as db:
+        domain = Domain(name="rescan.vn", source="fixture")
+        failed_only = Domain(name="failed-only.vn", source="fixture")
+        db.add_all([domain, failed_only])
+        db.flush()
+        older = add_observation(db, domain.id, mode="live", day=1, score=80)
+        recent = add_observation(db, domain.id, mode="live", day=2, score=20, status="partial")
+        add_observation(db, domain.id, mode="live", day=3, score=90, status="timeout")
+        add_observation(db, failed_only.id, mode="live", day=4, score=100, status="error")
+        db.add_all([
+            Evaluation(result_id=older, ruleset_version="rescored", risk_score=85, coverage={},
+                       created_at=datetime(2026, 4, 6, tzinfo=timezone.utc)),
+            Evaluation(result_id=recent, ruleset_version="rescored", risk_score=30, coverage={},
+                       created_at=datetime(2026, 4, 5, tzinfo=timezone.utc)),
+        ])
+        db.commit()
+
+    stats = client.get(STATS).json()
+    assert stats["domains"] == 1
+    assert stats["observed_to"] == "2026-04-02T00:00:00+00:00"
+    assert stats["risk_score"]["median"] == 30
+
+
+def test_percentile_uses_requested_evaluation_of_same_result(client):
+    with client.app.state.sessions() as db:
+        domain = Domain(name="revised.vn", source="fixture")
+        db.add(domain)
+        db.flush()
+        result_id = add_observation(db, domain.id, mode="live", day=3, score=20, hsts="fail")
+        original_id = db.query(Evaluation).filter_by(result_id=result_id).one().id
+        add_observation(db, domain.id, mode="baseline", day=1, score=20, hsts="fail")
+        db.add(Evaluation(result_id=result_id, ruleset_version="rescored", risk_score=20, coverage={},
+                          created_at=datetime(2026, 4, 4, tzinfo=timezone.utc)))
+        db.commit()
+
+    def compare(**params):
+        return client.get(f"{STATS}/percentile", params={"risk_score": 20, **params}).json()
+
+    assert compare(result_id=result_id)["comparable"] is False
+    assert compare(result_id=result_id, evaluation_id=original_id)["comparable"] is True
+    assert compare(evaluation_id=original_id)["comparable"] is True
+    assert compare(result_id="missing", evaluation_id=original_id)["comparable"] is False
+    assert compare(result_id=result_id, evaluation_id="missing")["comparable"] is False
+    assert client.get(f"{STATS}/percentile", params={"risk_score": 30, "evaluation_id": original_id}).json()[
+        "comparable"] is False
+
+
 def test_empty_statistics_and_percentile(client):
     response = client.get(STATS)
     assert response.status_code == 200, response.text
@@ -170,6 +219,61 @@ def test_indicator_value_names_the_measured_subset():
     assert indicator_value(subset, 6599) == "100% (5.066/6.599 có dữ liệu)"
     assert indicator_value({"count": 3, "measured": 4, "share": 0.75}, 4) == "75%"
     assert indicator_value({"count": 0, "measured": 0, "share": 0.0}, 9) == MISSING
+
+
+def test_suffix_indicator_classification():
+    assert [suffix_group(name) for name in (
+        "a.gov.vn", "a.edu.vn", "a.com.vn", "a.notgov.vn", "a.gov.vn.example",
+    )] == [".gov.vn", ".edu.vn", ".com.vn", "khác", None]
+    assert legacy_tls_accepted(False, True) is True
+    assert legacy_tls_accepted(False, False) is False
+    assert legacy_tls_accepted(True, None) is None
+    assert legacy_tls_accepted(None, False) is None
+
+
+def test_statistics_by_suffix_uses_latest_and_counts_measured_per_indicator(client):
+    with client.app.state.sessions() as db:
+        fixtures = [
+            ("a.gov.vn", "TLSv1.1", {"TLSv1": False}, True, "pass"),
+            ("b.gov.vn", "TLSv1.3", {"TLSv1": False, "TLSv1.1": False}, False, "fail"),
+            ("c.gov.vn", None, {"TLSv1": True, "TLSv1.3": False}, None, "unknown"),
+            ("a.edu.vn", "TLSv1", {"TLSv1.1": False}, None, "not_applicable"),
+            ("a.com.vn", None, {}, True, "pass"),
+            ("a.vn", None, {}, None, "unknown"),
+            ("a.com", "TLSv1.3", {}, True, "pass"),
+        ]
+        for name, negotiated, supported, p256, hsts in fixtures:
+            domain = Domain(name=name, source="fixture")
+            db.add(domain)
+            db.flush()
+            if name == "a.gov.vn":
+                add_observation(db, domain.id, mode="live", day=1, score=30, hsts="fail")
+                add_observation(db, domain.id, mode="live", day=3, score=30, hsts="fail", status="error")
+            add_observation(db, domain.id, mode="live", day=2, score=20, hsts=hsts, normalized={
+                "negotiated_version": negotiated,
+                "supported_versions": supported,
+                "observation_fields": {"chain_ca_p256": p256},
+            })
+        db.commit()
+
+    response = client.get(STATS)
+    assert response.status_code == 200, response.text
+    stats = response.json()
+    assert stats["domains"] == 7
+    groups = stats["by_suffix"]
+    assert {suffix: group["domains"] for suffix, group in groups.items()} == {
+        ".gov.vn": 3, ".edu.vn": 1, ".com.vn": 1, "khác": 1,
+    }
+    assert groups[".gov.vn"] == {
+        "domains": 3,
+        **dict.fromkeys(("legacy_tls_accepted", "tls13_supported", "hsts", "chain_ca_p256"),
+                        {"count": 1, "measured": 2, "share": 0.5}),
+    }
+    assert groups[".edu.vn"]["legacy_tls_accepted"]["share"] == 1.0
+    assert groups[".edu.vn"]["hsts"]["measured"] == 0
+    assert groups[".com.vn"]["chain_ca_p256"]["share"] == 1.0
+    assert groups["khác"]["chain_ca_p256"]["measured"] == 0
+    assert all(group["domains"] == 0 for group in client.get(STATS, params={"mode": "baseline"}).json()["by_suffix"].values())
 
 
 def test_reevaluate_adds_current_ruleset_evaluation_once(client):
