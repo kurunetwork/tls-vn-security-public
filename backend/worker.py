@@ -57,12 +57,17 @@ def process_one(sessions, mode="demo", scanner=run_scan, *, on_claim_lost=None):
         if job is None:
             return False
         config = dict(job.config)
-        queued_mode = config.pop("scan_mode", mode)
-        mode_mismatch = queued_mode != mode
-        if mode_mismatch:
+        mode_missing = "scan_mode" not in config
+        queued_mode = config.pop("scan_mode", None)
+        mode_invalid = mode_missing or queued_mode != mode
+        if mode_invalid:
             job.status, job.finished_at = "failed", now()
-            job.error = {"code": "scan_mode_mismatch",
-                         "message": f"Job tạo ở chế độ {queued_mode}, worker đang chạy {mode}. Hãy tạo lại job."}
+            if mode_missing:
+                job.error = {"code": "scan_mode_missing",
+                             "message": "Job tạo trước khi ghi chế độ quét; hãy tạo lại job"}
+            else:
+                job.error = {"code": "scan_mode_mismatch",
+                             "message": f"Job tạo ở chế độ {queued_mode}, worker đang chạy {mode}. Hãy tạo lại job."}
         else:
             host = db.get(Domain, job.domain_id).name
             job.status, job.started_at = "running", now()
@@ -74,7 +79,7 @@ def process_one(sessions, mode="demo", scanner=run_scan, *, on_claim_lost=None):
             if on_claim_lost is not None:
                 on_claim_lost()
             return False
-        if mode_mismatch:
+        if mode_invalid:
             return True
         job_id, revision = job.id, job.revision
     error_code = "worker_error"

@@ -241,7 +241,7 @@ RISKS = [
 ]
 
 # Rules with no attack of their own: observation-only or interoperability checks.
-NO_ATTACK = {"NIST-NO-RAW-PUBLIC-KEY", "project.alpn_observed"}
+NO_ATTACK = {"NIST-NO-RAW-PUBLIC-KEY", "NIST-TLS12-SUPPORTED", "project.alpn_observed"}
 
 _BY_RULE = {rule: entry for entry in RISKS for rule in entry["rules"]}
 

@@ -3,6 +3,7 @@
 STANDARD_LABELS = {
     "nist-2019": "NIST SP 800-52r2",
     "bsi-2026": "BSI TR-02102-2",
+    "rfc6797": "RFC 6797",
     "project": "Quy tắc đồ án",
 }
 P256_CA_ADVISORY = (
@@ -138,6 +139,7 @@ RULE_LABELS = {
     "NIST-NO-NULL-ANON": "Không chấp nhận bộ mã NULL hoặc ẩn danh",
     "NIST-NO-3DES": "Không chấp nhận bộ mã 3DES",
     "NIST-NO-SSL": "Không chấp nhận SSL 2.0 và 3.0",
+    "NIST-TLS12-SUPPORTED": "Hỗ trợ TLS 1.2",
     "NIST-TLS13-SUPPORTED": "Hỗ trợ TLS 1.3",
     "NIST-GOVONLY-NO-TLS10": "Từ chối TLS 1.0 trên máy chủ chỉ phục vụ chính phủ",
     "NIST-GOVONLY-NO-TLS11": "Từ chối TLS 1.1 trên máy chủ chỉ phục vụ chính phủ",
@@ -199,6 +201,7 @@ RULE_ADVICE = {
     "NIST-NO-NULL-ANON": "Loại bộ mã dùng mã hóa NULL và bộ mã xác thực ẩn danh khỏi cấu hình máy chủ.",
     "NIST-NO-3DES": "Loại các bộ mã 3DES khỏi cấu hình TLS của máy chủ.",
     "NIST-NO-SSL": "Tắt SSL 2.0 và SSL 3.0 tại điểm kết cuối TLS.",
+    "NIST-TLS12-SUPPORTED": "Bật TLS 1.2 tại điểm kết cuối TLS; NIST yêu cầu máy chủ hỗ trợ TLS 1.2 kể cả khi đã có TLS 1.3, để máy khách chưa có TLS 1.3 vẫn kết nối an toàn.",
     "NIST-TLS13-SUPPORTED": "Bật TLS 1.3 tại điểm kết cuối TLS và xác nhận máy khách chỉ chào TLS 1.3 có thể kết nối.",
     "NIST-GOVONLY-NO-TLS10": "Kiểm tra đối tượng phục vụ. Nếu máy chủ chỉ phục vụ chính phủ, hãy tắt TLS 1.0.",
     "NIST-GOVONLY-NO-TLS11": (
@@ -299,7 +302,7 @@ TOPICS = {
 
 RULE_TOPIC = {
     **dict.fromkeys([
-        "NIST-TLS13-SUPPORTED", "NIST-GOVONLY-NO-TLS10", "NIST-GOVONLY-NO-TLS11", "NIST-FALLBACK-SCSV",
+        "NIST-TLS12-SUPPORTED", "NIST-TLS13-SUPPORTED", "NIST-GOVONLY-NO-TLS10", "NIST-GOVONLY-NO-TLS11", "NIST-FALLBACK-SCSV",
         "BSI-VERSION-SESSION", "BSI-NO-TLS10", "BSI-NO-TLS11", "BSI-TLS13-SUPPORTED",
     ], "versions"),
     **dict.fromkeys([

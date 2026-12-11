@@ -21,7 +21,7 @@ def host_from_url(value: str) -> str:
     if parts.scheme not in ("", "http", "https") or "@" in parts.netloc or "[" in parts.netloc or not parts.hostname:
         raise ValueError("Cần tên miền hoặc URL http(s) hợp lệ")
     if port not in (None, 80, 443):
-        raise ValueError("Công cụ chỉ đo cổng 443; bỏ cổng khỏi URL")
+        raise ValueError("URL chỉ được kèm cổng 80 hoặc 443; cổng khác đặt trong cấu hình quét (port)")
     return parts.hostname
 
 

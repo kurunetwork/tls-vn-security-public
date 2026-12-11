@@ -26,7 +26,7 @@ def main():
                 domain = Domain(name=f"demo{i}.example.vn", source="synthetic-benchmark")
                 db.add(domain)
                 db.flush()
-                job = ScanJob(domain_id=domain.id, config={"port": 443, "timeout_seconds": 30})
+                job = ScanJob(domain_id=domain.id, config={"port": 443, "timeout_seconds": 30, "scan_mode": "demo"})
                 db.add(job)
                 db.flush()
                 db.add(JobEvent(job_id=job.id, revision=1, status="queued"))

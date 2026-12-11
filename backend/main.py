@@ -23,6 +23,7 @@ from backend.schemas import (
     DomainCreate, DomainImport, DomainRead, EventRead, ImportRead,
     JobCreate, JobRead, JobStatus, JobTransition, ResultRead, normalize_domain,
 )
+from rules.engine import rule_catalog
 
 
 def get_session(request: Request):
@@ -105,6 +106,10 @@ def create_app(settings: Settings | None = None):
     @api.get("/settings")
     def public_settings():
         return {"scan_mode": settings.scan_mode, "prototype": True, "full_compliance": "not_assessed"}
+
+    @api.get("/rules")
+    def list_rules():
+        return rule_catalog()
 
     @api.get("/summary")
     def summary(db: DB):

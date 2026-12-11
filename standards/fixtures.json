@@ -2199,6 +2199,59 @@
     ]
   },
   {
+    "name": "NIST-TLS12-SUPPORTED pass",
+    "pack": "nist-2019",
+    "rule": "NIST-TLS12-SUPPORTED",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:1.2.0"
+      ],
+      "tls12_supported": true
+    },
+    "expected": [
+      "pass",
+      "criterion_met"
+    ]
+  },
+  {
+    "name": "NIST-TLS12-SUPPORTED fail",
+    "pack": "nist-2019",
+    "rule": "NIST-TLS12-SUPPORTED",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:1.2.0"
+      ],
+      "tls12_supported": false
+    },
+    "expected": [
+      "fail",
+      "criterion_not_met"
+    ]
+  },
+  {
+    "name": "NIST-TLS12-SUPPORTED unknown",
+    "pack": "nist-2019",
+    "rule": "NIST-TLS12-SUPPORTED",
+    "observation": {
+      "observed_at": "2026-12-03T00:00:00Z",
+      "handshake_success": true,
+      "tls_version": "1.3",
+      "evidence_refs": [
+        "fixture:1.2.0"
+      ]
+    },
+    "expected": [
+      "unknown",
+      "evidence_missing"
+    ]
+  },
+  {
     "name": "NIST-TLS13-SUPPORTED pass",
     "pack": "nist-2019",
     "rule": "NIST-TLS13-SUPPORTED",

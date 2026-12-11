@@ -80,19 +80,26 @@ def test_worker_rejects_jobs_created_in_another_mode(database_url, queued_mode, 
         assert client.get(path + "/results").json() == []
 
 
-def test_worker_keeps_legacy_job_behavior(client):
+def test_worker_rejects_legacy_job_without_scan_mode(client):
     domain_id = domain(client)["id"]
     with client.app.state.sessions() as db:
         legacy = ScanJob(domain_id=domain_id, config={"port": 443, "timeout_seconds": 30})
         db.add(legacy)
         db.commit()
 
-    def scan(host, config, mode):
-        assert mode == "demo"
-        return demo.scan(host, config)
+    def unexpected_scan(*args):
+        pytest.fail("Worker must not scan a job without a recorded mode")
 
-    assert process_one(client.app.state.sessions, "demo", scan)
-    assert client.get(f"/api/v1/scan-jobs/{legacy.id}").json()["status"] == "completed"
+    assert process_one(client.app.state.sessions, "demo", unexpected_scan)
+    path = f"/api/v1/scan-jobs/{legacy.id}"
+    failed = client.get(path).json()
+    assert failed["status"] == "failed" and failed["started_at"] is None and failed["finished_at"]
+    assert failed["error"] == {
+        "code": "scan_mode_missing",
+        "message": "Job tạo trước khi ghi chế độ quét; hãy tạo lại job",
+    }
+    assert client.get(path + "/events").json()[-1]["error"] == failed["error"]
+    assert client.get(path + "/results").json() == []
 
 
 def test_normalization_duplicates_import(client):

@@ -37,3 +37,12 @@ Tên field phải khớp JSON rule pack; engine có thể dùng tên khác nhưn
 5. Không nhập trực tiếp dictionary lịch sử vào pack rồi bổ sung evidence_refs giả. Thiếu provenance phải giữ unknown hoặc từ chối ingestion với lý do rõ ràng. Không coi certificate parsed là certificate verified.
 
 Chưa có adapter đáp ứng hợp đồng trên trong checkout hiện tại. Việc xây adapter và chạy lab engine là công việc tích hợp tiếp theo; biên bản này không tuyên bố đã hoàn tất chúng.
+
+## Giới hạn đo Heartbeat và Raw Public Key trong TLS 1.3 (11/12/2026)
+
+`BSI-HEARTBEAT` và `NIST-NO-RAW-PUBLIC-KEY` luôn là `unknown` (`measured_only_on_tls12`) với phiên TLS 1.3.
+Đây là giới hạn đo, không phải lỗi chấm. Trong TLS 1.3 (RFC 8446 §4.3.1), máy chủ trả các tiện ích này
+trong `EncryptedExtensions`, tức phần đã mã hóa sau ServerHello. ClientHello tự dựng (`scanner/hello_probe.py`)
+không đọc được phần này. Evaluator chỉ chấm khi có `probe_fields_by_tls_version.1.3`, mà hiện chưa probe nào
+ghi trường đó. Muốn chấm được cần bắt tay TLS 1.3 đầy đủ có quyền đọc tiện ích sau giải mã (ví dụ OpenSSL
+`-msg`/`-trace`), việc này chưa làm.

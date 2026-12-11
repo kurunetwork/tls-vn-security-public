@@ -15,6 +15,9 @@ VERSION_FIELDS = {"TLSv1.3": "tls13_supported", "TLSv1.2": "tls12_supported",
 KNOWN = {"pass", "fail", "not_applicable", "not_listed"}
 RFC = {"document": "RFC 6797", "version": "2012", "date": "2012-11", "section": "6.1, 7.1, 8.1",
        "url": "https://www.rfc-editor.org/rfc/rfc6797.html", "scope": "HSTS trên response HTTPS quan sát được"}
+HSTS_RULE = {"id": "rfc6797.hsts", "standard": "rfc6797", "section": RFC["section"], "page": None,
+             "requirement_level": "criterion", "risk_group": "hsts", "risk_weight": 15,
+             "out_of_scope": False, "url": RFC["url"]}
 PROJECT = {"document": "Quy tắc đồ án", "version": "3",
            "scope": "Chính sách minh họa của đồ án, không phải yêu cầu NIST/BSI"}
 
@@ -122,6 +125,26 @@ OUT_OF_SCOPE_RULES = frozenset({
 })
 
 
+def pack_rule_metadata(pack, rule):
+    level = rule["requirement_level"]
+    return {"section": rule["section"], "page": rule["page_label"], "requirement_level": level,
+            "risk_group": rule.get("matrix", rule["id"]).split(",")[0],
+            "risk_weight": PACK_WEIGHT.get(level, 20), "url": pack["source"]["url"]}
+
+
+def rule_catalog():
+    """List the standard and RFC rules, including those outside the measurement scope."""
+    catalog = []
+    for pack in PACKS.values():
+        for rule in pack["rules"]:
+            entry = {"id": rule["id"], "standard": pack["id"], **pack_rule_metadata(pack, rule),
+                     "out_of_scope": rule["id"] in OUT_OF_SCOPE_RULES}
+            if "effective_from" in rule:
+                entry["effective_from"] = rule["effective_from"]
+            catalog.append(entry)
+    return [*catalog, HSTS_RULE.copy()]
+
+
 def out_of_scope(result):
     return {**result, "status": "not_applicable",
             "evidence": {**result["evidence"], "reason": "out_of_scope", "observed_status": result["status"]},
@@ -143,11 +166,8 @@ def pack_findings(obs, result_id):
                 "evidence": [{**evidence, "result_id": result_id, "path": f"observation.{evidence['field']}"}],
                 "rule_source": {"document": pack["edition"], "pack": f"{pack['id']}@{pack['version']}",
                                 "date": "2019-08" if pack["id"] == "nist-2019" else pack["applicable_from"],
-                                "section": rule["section"], "page": rule["page_label"],
-                                "url": pack["source"]["url"], "scope": rule["claim_scope"],
-                                "source_level": rule.get("source_level"), "requirement_level": level,
-                                "risk_group": rule.get("matrix", rule["id"]).split(",")[0],
-                                "risk_weight": PACK_WEIGHT.get(level, 20)},
+                                **pack_rule_metadata(pack, rule), "scope": rule["claim_scope"],
+                                "source_level": rule.get("source_level")},
                 "recommendation": f"Xem {pack['edition']} mục {rule['section']}, trang {rule['page_label']}: {rule['claim_scope']}"})
     return findings, summaries
 
@@ -173,9 +193,9 @@ def evaluate(normalized, result_id, observed_at=None):
     http = normalized.get("http")
     http_verified = (http or {}).get("certificate_verified")
     hsts, hsts_reason = hsts_verdict(http, http_verified)
-    add("rfc6797.hsts", hsts, "medium", "http", http, RFC,
+    add(HSTS_RULE["id"], hsts, "medium", "http", http, RFC,
         "Sau khi HTTPS ổn định, bật HSTS với max-age phù hợp và chỉ gửi một header HSTS. "
-        "Chỉ thêm includeSubDomains sau rà soát.", "hsts", 15,
+        "Chỉ thêm includeSubDomains sau rà soát.", HSTS_RULE["risk_group"], HSTS_RULE["risk_weight"],
         conditions={"http.certificate_verified": http_verified},
         reason="https_headers_trust_unproven" if http is not None and http_verified is not True
         else hsts_reason)
@@ -189,10 +209,12 @@ def evaluate(normalized, result_id, observed_at=None):
         groups.setdefault(finding["rule_source"]["risk_group"], []).append(finding)
     score = sum(max(item["rule_source"]["risk_weight"] for item in items if item["status"] == "fail")
                 for items in groups.values() if any(item["status"] == "fail" for item in items))
-    measured = [item for item in findings if item["rule_id"] not in OUT_OF_SCOPE_RULES]
+    measured = [item for item in findings if item["rule_id"] not in OUT_OF_SCOPE_RULES
+                and item["evidence"][0]["reason"] != "before_effective_date"]
     known = sum(item["status"] in KNOWN for item in measured)
     coverage = {"known": known, "total": len(measured), "ratio": round(known / len(measured), 3),
-                "unknown": len(measured) - known, "out_of_scope": len(findings) - len(measured), "full_compliance": "not_assessed", "standards": summaries,
+                "unknown": len(measured) - known, "out_of_scope": len(OUT_OF_SCOPE_RULES),
+                "full_compliance": "not_assessed", "standards": summaries,
                 "risk_interpretation": "Observed penalties only; unknown may conceal additional risk"}
     return {"ruleset_version": RULESET_VERSION, "risk_model_version": RISK_MODEL_VERSION,
             "risk_score": float(score) if known else None, "coverage": coverage, "findings": findings}

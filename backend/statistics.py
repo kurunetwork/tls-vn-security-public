@@ -20,7 +20,7 @@ def risk_bin(score):
 
 def latest_evaluations(mode):
     ranked = (
-        select(Evaluation.id, Evaluation.result_id, Evaluation.risk_score,
+        select(Evaluation.id, Evaluation.result_id, Evaluation.risk_score, ScanJob.domain_id,
                func.row_number().over(
                    partition_by=ScanJob.domain_id,
                    order_by=(ScanResult.finished_at.desc(), Evaluation.created_at.desc(), Evaluation.id.desc()),
@@ -31,7 +31,31 @@ def latest_evaluations(mode):
                ScanResult.status.not_in(("error", "timeout")))
         .subquery()
     )
-    return select(ranked.c.id, ranked.c.result_id, ranked.c.risk_score).where(ranked.c.position == 1).cte()
+    return select(ranked.c.id, ranked.c.result_id, ranked.c.risk_score, ranked.c.domain_id).where(
+        ranked.c.position == 1
+    ).cte()
+
+
+def version_transition(db, baseline, live):
+    baseline_result = aliased(ScanResult)
+    live_result = aliased(ScanResult)
+    before = baseline_result.normalized["negotiated_version"].as_string()
+    after = live_result.normalized["negotiated_version"].as_string()
+    counts = (
+        select(before, after, func.count())
+        .select_from(baseline)
+        .join(live, live.c.domain_id == baseline.c.domain_id)
+        .join(baseline_result, baseline_result.id == baseline.c.result_id)
+        .join(live_result, live_result.id == live.c.result_id)
+        .where(before.is_not(None), after.is_not(None), before != "", after != "")
+        .group_by(before, after)
+    )
+    pairs = 0
+    matrix = {}
+    for baseline_version, live_version, count in db.execute(counts):
+        matrix.setdefault(baseline_version, {})[live_version] = count
+        pairs += count
+    return {"pairs": pairs, "matrix": matrix}
 
 
 def proportion(count, measured):
@@ -153,6 +177,10 @@ def statistics_payload(db, mode):
         "observed_from": min(dates, default=None),
         "observed_to": max(dates, default=None),
         "tls_version": {version: proportion(count, versions.total()) for version, count in sorted(versions.items())},
+        "version_transition": version_transition(
+            db, latest if mode == "baseline" else latest_evaluations("baseline"),
+            latest if mode == "live" else latest_evaluations("live"),
+        ),
         "tls13_supported": proportion(tls13[True], tls13[True] + tls13[False]),
         "tls10_accepted": proportion(tls10[True], tls10[True] + tls10[False]),
         "hsts": proportion(hsts_pass, hsts_pass + hsts.get("fail", 0)),

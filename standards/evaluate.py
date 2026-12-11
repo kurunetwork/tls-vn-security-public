@@ -69,6 +69,8 @@ def evaluate(pack, rule_id, observation):
         return result('unknown', 'observed_at_invalid')
     if day < pack['applicable_from']:
         return result('unknown', 'before_edition')
+    if 'effective_from' in rule and day < rule['effective_from']:
+        return result('not_applicable', 'before_effective_date')
     if observation.get('handshake_success') is not True:
         return result('unknown', 'session_not_observed')
     if version not in ('1.0', '1.1', '1.2', '1.3'):

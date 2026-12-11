@@ -90,16 +90,20 @@ def test_dashboard_demo_flow(client, database_url, monkeypatch):
     assert overview["Tên miền"] == "example.vn"
     assert overview["NIST SP 800-52r2"] == "Không đạt yêu cầu bắt buộc"
     assert overview["BSI TR-02102-2"] == "Có khuyến nghị chưa đạt"
-    assert not app.tabs
     priority_exp = next(exp for exp in app.expander if exp.label.startswith("Cần xử lý trước ("))
     assert priority_exp.proto.expanded
+    by_rule, combined = priority_exp.tabs
+    assert by_rule.label == "Theo từng quy tắc"
+    assert combined.label == "Cấu hình gộp cho tên miền này"
+    assert any("openssl s_client -connect example.vn:443 -servername example.vn" in block.value
+               for block in combined.code)
     priority_df = priority_exp.dataframe[0].value
     assert list(priority_df.columns) == ["Ưu tiên", "Quy tắc", "Giá trị quan sát", "Khuyến nghị", "Nguồn"]
     fix_selector = next(item for item in app.selectbox if item.label == "Xem cách sửa cho quy tắc")
     assert fix_selector.options
     from reports.remediation import snippet_for
     shown = snippet_for(fix_selector.value)
-    assert [block.value for block in app.code] == [shown[key] for key in ("nginx", "apache") if shown[key]]
+    assert [block.value for block in by_rule.code] == [shown[key] for key in ("nginx", "apache") if shown[key]]
     assert any(heading.value == "Kết quả theo chủ đề" for heading in app.subheader)
     topic_labels = [label for label, _ in TOPICS.values()]
     topic_expanders = [exp for exp in app.expander if any(label in exp.label for label in topic_labels)]

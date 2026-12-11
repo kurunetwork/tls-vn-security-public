@@ -72,7 +72,7 @@ def seed_jobs(sessions, job_count):
     with sessions.begin() as db:
         jobs = [
             ScanJob(domain=Domain(name=f"benchmark-{index}.example", source="worker-benchmark"),
-                    config={"port": 443, "timeout_seconds": 30})
+                    config={"port": 443, "timeout_seconds": 30, "scan_mode": "demo"})
             for index in range(job_count)
         ]
         db.add_all(jobs)

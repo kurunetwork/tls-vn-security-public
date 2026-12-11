@@ -1,6 +1,6 @@
 {
   "id": "nist-2019",
-  "version": "1.1.0-draft",
+  "version": "1.2.0-draft",
   "edition": "SP 800-52 Rev.2 (2019-08)",
   "applicable_from": "2019-08-01",
   "reviewed_at": "2026-12-03",
@@ -436,6 +436,28 @@
       "expected": false
     },
     {
+      "id": "NIST-TLS12-SUPPORTED",
+      "section": "3.1",
+      "page_label": "8",
+      "field": "tls12_supported",
+      "op": "equals",
+      "claim_scope": "Probe result: a TLS 1.2-only handshake succeeds. Applies to both government-only and citizen-or-business-facing applications.",
+      "tls_versions": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "value_type": "boolean",
+      "review_status": "source_checked",
+      "requirement_level": "criterion",
+      "attempt_aggregation": "each_completed_session",
+      "missing_evidence": "unknown",
+      "source_level": "SHALL",
+      "audience": "government-only; citizen-or-business",
+      "expected": true
+    },
+    {
       "id": "NIST-TLS13-SUPPORTED",
       "section": "3.1",
       "page_label": "8",
@@ -454,6 +476,7 @@
       "attempt_aggregation": "each_completed_session",
       "missing_evidence": "unknown",
       "source_level": "SHALL (from 2024-01-01)",
+      "effective_from": "2024-01-01",
       "audience": "all agency servers",
       "matrix": "M03",
       "expected": true

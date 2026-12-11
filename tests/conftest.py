@@ -1,4 +1,5 @@
 import os
+import sys
 
 import pytest
 from fastapi.testclient import TestClient
@@ -7,6 +8,15 @@ from backend.config import Settings
 from backend.database import make_engine
 from backend.main import create_app
 from backend.models import Base
+
+
+
+@pytest.fixture(autouse=True)
+def restore_main_module():
+    # Streamlit AppTest swaps sys.modules["__main__"]; spawn-based worker processes would then import the app script.
+    main = sys.modules["__main__"]
+    yield
+    sys.modules["__main__"] = main
 
 
 @pytest.fixture(autouse=True)

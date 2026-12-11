@@ -9,7 +9,7 @@ import streamlit as st
 
 from dashboard import updates
 from dashboard.statistics import show_statistics
-from reports.remediation import snippet_for
+from reports.remediation import build_remediation_plan, snippet_for
 from reports.risks import risk_for
 from dashboard.labels import (
     EVALUATION_DIFF_LABELS,
@@ -39,10 +39,12 @@ from dashboard.view import (
     baseline_percentile_caption,
     certificate_summary,
     collect_import_targets,
+    contextual_notes,
     coverage_percent,
     diff_evaluations,
     evidence_reason,
     filter_glossary,
+    filter_rule_catalog,
     finding_label,
     finding_row,
     format_conditions,
@@ -65,6 +67,7 @@ from dashboard.view import (
     priority_action_rows,
     recent_job_row,
     risk_level_info,
+    rule_catalog_row,
     saved_domain_row,
     session_summary,
     sorted_findings,
@@ -225,15 +228,21 @@ def resolve_domain_ids(names_needed):
     return resolved
 
 
-def api(method, path, **kwargs):
+def api(method, path, *, quiet=False, **kwargs):
     try:
         response = httpx.request(method, API + "/api/v1" + path, timeout=15, headers=API_HEADERS, **kwargs)
         if response.is_error:
-            st.error(f"Yêu cầu chưa thành công ({response.status_code}): {response.text[:700]}")
+            if not quiet:
+                st.error(f"Yêu cầu chưa thành công ({response.status_code}): {response.text[:700]}")
             return None
         return response.json()
     except httpx.HTTPError:
-        st.error("Chưa kết nối được API. Kiểm tra dịch vụ backend và thử làm mới.")
+        if not quiet:
+            st.error("Chưa kết nối được API. Kiểm tra dịch vụ backend và thử làm mới.")
+        return None
+    except ValueError:
+        if not quiet:
+            st.error("Phản hồi API không đọc được.")
         return None
 
 
@@ -310,39 +319,66 @@ def show_finding(finding):
     st.markdown("**Khuyến nghị**")
     # Same Vietnamese advice as the HTML/CSV report; the engine text (source scope) is the fallback.
     st.write(RULE_ADVICE.get(finding.get("rule_id")) or finding.get("recommendation") or MISSING)
-    risk = risk_for(finding.get("rule_id"))
+    show_rule_risk(finding.get("rule_id"))
+
+
+def show_rule_risk(rule_id):
+    risk = risk_for(rule_id)
     if risk:
         st.markdown("**Nếu không đạt thì có rủi ro gì?**")
         st.write(f"{risk['attack']}: {risk['risk']}")
         st.caption("Nguồn: " + " · ".join(f"[{title}]({url})" for title, url in risk["sources"]))
 
 
-def show_fix_snippets(findings, evaluation_id):
-    failing = [item for item in findings if item["status"] == "fail" and not is_out_of_scope(item)]
-    choices = {item["rule_id"]: item for item in failing if snippet_for(item["rule_id"])}
+def show_server_configs(config):
+    for column, server, label in zip(st.columns(2), ("nginx", "apache"), ("Nginx", "Apache")):
+        with column:
+            st.markdown(f"**{label}**")
+            if config.get(server):
+                st.code(config[server], language=server)
+            else:
+                st.caption("Chưa có đoạn cấu hình cho máy chủ này.")
+
+
+def show_rule_snippet(snippet):
+    if snippet["note"]:
+        st.caption(snippet["note"])
+    show_server_configs(snippet)
+
+
+def show_fix_snippets(findings, evaluation_id, domain):
+    choices = [item["rule_id"] for item in findings
+               if item["status"] == "fail" and not is_out_of_scope(item) and snippet_for(item["rule_id"])]
     if not choices:
         return
-    rule_id = st.selectbox(
-        "Xem cách sửa cho quy tắc",
-        list(choices),
-        format_func=lambda key: f"{RULE_LABELS.get(key, key)} · {key}",
-        key=f"fix-{evaluation_id}",
-    )
-    snippet = snippet_for(rule_id)
-    if snippet.get("note"):
-        st.caption(snippet["note"])
-    columns = st.columns(2)
-    for column, server, language in ((columns[0], "nginx", "nginx"), (columns[1], "apache", "apache")):
-        with column:
-            st.markdown(f"**{'Nginx' if server == 'nginx' else 'Apache'}**")
-            if snippet.get(server):
-                st.code(snippet[server], language=language)
-            else:
-                st.caption("Không sửa bằng cấu hình máy chủ web; làm theo hướng dẫn ở trên.")
-    st.caption("Thử trên môi trường thử nghiệm (staging) trước, kiểm tra cú pháp (nginx -t / apachectl configtest) rồi mới áp dụng.")
+    by_rule, combined = st.tabs(["Theo từng quy tắc", "Cấu hình gộp cho tên miền này"])
+    with by_rule:
+        rule_id = st.selectbox(
+            "Xem cách sửa cho quy tắc",
+            choices,
+            format_func=lambda key: f"{RULE_LABELS.get(key, key)} · {key}",
+            key=f"fix-{evaluation_id}",
+        )
+        show_rule_snippet(snippet_for(rule_id))
+        st.caption("Kiểm tra cú pháp trên staging trước khi áp dụng.")
+    with combined:
+        plan = build_remediation_plan(domain, findings)
+        st.caption("Bản gợi ý. Kiểm tra phạm vi từng chỉ thị, đường dẫn và cú pháp trên staging trước khi áp dụng.")
+        if plan["nginx"] or plan["apache"]:
+            show_server_configs(plan)
+        for note in plan["notes"]:
+            st.write(note)
+        if plan["certificate_actions"]:
+            st.markdown("**Việc cần làm với CA/chứng chỉ**")
+            for action in plan["certificate_actions"]:
+                st.write(action)
+        if plan["commands"]:
+            st.markdown("**Tự kiểm sau khi sửa**")
+            st.caption("Chọn lệnh kiểm tra cú pháp cho máy chủ đang dùng.")
+            st.code("\n".join(plan["commands"]), language="bash")
 
 
-def show_evaluation(evaluation, baseline_date=None, result_id=None, historical=False):
+def show_evaluation(evaluation, baseline_date=None, result_id=None, historical=False, domain=None):
     def section(label, expanded=False):
         if historical:
             container = st.container(border=True)
@@ -393,7 +429,7 @@ def show_evaluation(evaluation, baseline_date=None, result_id=None, historical=F
         )
         with section(f"Cần xử lý trước ({len(action_rows)} quy tắc không đạt)", expanded=True):
             st.dataframe(style_priority_table(action_rows), hide_index=True, width="stretch")
-            show_fix_snippets(findings, evaluation["id"])
+            show_fix_snippets(findings, evaluation["id"], domain)
     else:
         st.markdown(
             f"Tóm tắt nhanh: {pass_count} quy tắc đạt, 0 không đạt và "
@@ -403,7 +439,7 @@ def show_evaluation(evaluation, baseline_date=None, result_id=None, historical=F
 
     st.subheader("Kết quả theo chủ đề")
     st.caption(
-        "Nhóm 55 quy tắc theo 8 chủ đề bảo mật, ưu tiên mục có quy tắc không đạt lên đầu. "
+        f"Nhóm {len(findings)} quy tắc theo 8 chủ đề bảo mật, ưu tiên mục có quy tắc không đạt lên đầu. "
         + FINDING_STATUS_MEANINGS["unknown"]
     )
     topics = topic_rows(findings)
@@ -1122,7 +1158,8 @@ def render_results():
         selected = jobs_by_id[chosen_id]
         report = api("GET", f'/scan-jobs/{selected["id"]}/report')
         if report:
-            st.subheader(report["domain"]["name"])
+            domain = report["domain"]["name"]
+            st.subheader(domain)
             if st.button("Quét lại tên miền này"):
                 created = api("POST", "/scan-jobs", json={
                     "domain_id": report["domain"]["id"], "config": selected.get("config") or {},
@@ -1177,12 +1214,18 @@ def render_results():
                     st.warning(P256_CA_ADVISORY)
                 evaluations = result["evaluations"]
                 if evaluations:
-                    show_evaluation(evaluations[0], result_id=result.get("id"))
+                    notes = contextual_notes(evaluations[0]["findings"], normalized)
+                    if notes:
+                        with st.container(border=True):
+                            st.markdown("**Ghi chú ngữ cảnh (tham khảo, không tính điểm)**")
+                            for note in notes:
+                                st.write(note)
+                    show_evaluation(evaluations[0], result_id=result.get("id"), domain=domain)
                     if len(evaluations) > 1:
                         with st.expander("Lần chấm trước (bộ quy tắc cũ)"):
                             for evaluation in evaluations[1:]:
                                 st.markdown(f'**Bộ quy tắc {evaluation["ruleset_version"]}**')
-                                show_evaluation(evaluation, result_id=result.get("id"), historical=True)
+                                show_evaluation(evaluation, result_id=result.get("id"), historical=True, domain=domain)
                 else:
                     st.caption("Chưa có đánh giá quy tắc cho kết quả này.")
                 with st.expander("Dữ liệu chuẩn hóa (JSON)"):
@@ -1232,6 +1275,19 @@ def render_glossary():
         "Hướng dẫn đọc nhanh kết quả đánh giá và giải thích các khái niệm TLS/HTTPS thường gặp.",
     )
     show_mode_notice(mode)
+    rules = api("GET", "/rules", quiet=True)
+    available = isinstance(rules, list)
+    glossary, catalog = st.tabs(["Tra cứu thuật ngữ", f"Bộ quy tắc ({len(rules)})" if available else "Bộ quy tắc"])
+    with glossary:
+        show_glossary_content()
+    with catalog:
+        if available:
+            show_rule_catalog(rules)
+        else:
+            st.caption("Chưa tải được danh mục quy tắc")
+
+
+def show_glossary_content():
     with st.container(border=True):
         st.subheader("Đọc kết quả trong 30 giây")
         st.markdown("**5 trạng thái quy tắc:**")
@@ -1267,6 +1323,38 @@ def render_glossary():
         for row in rows:
             if row["Nhóm"] == group:
                 st.markdown(f'**{row["Thuật ngữ"]}**  \n{row["Giải thích ngắn"]}')
+
+
+def show_rule_catalog(rules):
+    standards = sorted({rule["standard"] for rule in rules})
+    standard = st.selectbox(
+        "Lọc theo chuẩn", [None, *standards],
+        format_func=lambda key: STANDARD_LABELS.get(key, key) if key else "Tất cả",
+    )
+    query = st.text_input("Tìm quy tắc", placeholder="Ví dụ: chung chi, OCSP, BSI")
+    filtered = filter_rule_catalog(rules, standard, query)
+    if not filtered:
+        st.caption("Không tìm thấy quy tắc phù hợp.")
+        return
+    st.dataframe([rule_catalog_row(rule) for rule in filtered], hide_index=True, width="stretch")
+    by_id = {rule["id"]: rule for rule in filtered}
+    rule_id = st.selectbox(
+        "Xem chi tiết quy tắc", list(by_id),
+        format_func=lambda key: f"{RULE_LABELS.get(key, key)} · {key}",
+    )
+    rule = by_id[rule_id]
+    if rule.get("effective_from"):
+        st.caption(f'Có hiệu lực từ {rule["effective_from"]}')
+    url = rule.get("url") or ""
+    if url.startswith(("https://", "http://")):
+        st.link_button("Mở tài liệu nguồn", url)
+    if advice := RULE_ADVICE.get(rule_id):
+        st.markdown("**Khuyến nghị**")
+        st.write(advice)
+    show_rule_risk(rule_id)
+    if snippet := snippet_for(rule_id):
+        st.markdown("**Đoạn cấu hình và hướng dẫn sửa**")
+        show_rule_snippet(snippet)
 
 
 def render_updates():

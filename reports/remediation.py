@@ -1,5 +1,10 @@
 """Configuration examples and certificate reissue guidance for individual findings."""
 
+import shlex
+
+from backend.schemas import normalize_domain
+from rules.engine import OUT_OF_SCOPE_RULES
+
 TLS12_CIPHERS = (
     "ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:"
     "ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384"
@@ -50,9 +55,10 @@ _EMS = _snippet(
     "Dùng thư viện TLS hỗ trợ RFC 7627 và giữ Extended Master Secret được bật. "
          "Kiểm tra cấu hình OpenSSL dùng chung và cập nhật điểm kết cuối TLS nếu thư viện thiếu EMS.",
 )
+_CBC_COMMENT = "# Nếu chính sách vẫn cho phép CBC"
 _ETM = _snippet(
-    _CIPHER12["nginx"] + "\n# Nếu chính sách vẫn cho phép CBC\nssl_conf_command Options EncryptThenMac;",
-    _CIPHER12["apache"] + "\n# Nếu chính sách vẫn cho phép CBC\nSSLOpenSSLConfCmd Options EncryptThenMac",
+    _CIPHER12["nginx"] + f"\n{_CBC_COMMENT}\nssl_conf_command Options EncryptThenMac;",
+    _CIPHER12["apache"] + f"\n{_CBC_COMMENT}\nSSLOpenSSLConfCmd Options EncryptThenMac",
     "Ưu tiên AES-GCM để loại CBC. Nếu giữ các bộ mã CBC được phép, bật Encrypt-then-MAC "
     "và kiểm tra máy khách thực sự đàm phán tiện ích này.",
 )
@@ -85,6 +91,7 @@ RULE_SNIPPETS = {
     "NIST-NO-NULL-ANON": _CIPHER12,
     "NIST-NO-3DES": _CIPHER12,
     "NIST-NO-SSL": _PROTOCOL,
+    "NIST-TLS12-SUPPORTED": _PROTOCOL,
     "NIST-TLS13-SUPPORTED": _PROTOCOL,
     "NIST-GOVONLY-NO-TLS10": _PROTOCOL,
     "NIST-GOVONLY-NO-TLS11": _PROTOCOL,
@@ -184,3 +191,70 @@ RULE_SNIPPETS = {
 
 def snippet_for(rule_id: str) -> dict | None:
     return RULE_SNIPPETS.get(rule_id)
+
+
+_CERTIFICATE_ACTION_RULES = {
+    "NIST-CERT-VERSION", "NIST-RSA-MINIMUM", "NIST-CERT-ECDSA-CURVE", "NIST-CERT-CHAIN-HASH",
+    "NIST-CERT-AIA-OCSP", "NIST-CERT-EKU-SERVERAUTH", "NIST-CERT-NO-ANY-EKU", "NIST-CERT-SAN",
+    "NIST-CERT-VALIDITY-3Y", "NIST-SCT", "BSI-RSA-MINIMUM", "BSI-CERT-SIG13",
+    "BSI-ECDSA-MINIMUM", "project.certificate_trust",
+}
+
+
+def _merge_config(snippets, server, options_prefix, terminator=""):
+    lines = {}
+    options = {}
+    for snippet in snippets:
+        for line in (snippet[server] or "").splitlines():
+            if not line or line == _CBC_COMMENT:
+                # The ETM note explains when its flag is relevant.
+                continue
+            if line.startswith(options_prefix + " "):
+                flags = line[len(options_prefix):].strip().removesuffix(terminator).split(",")
+                options.update(dict.fromkeys(flags))
+                lines[options_prefix] = None
+            else:
+                lines[line] = None
+    if options:
+        lines = [f"{options_prefix} {','.join(options)}{terminator}" if line == options_prefix else line
+                 for line in lines]
+    return "\n".join(lines)
+
+
+def build_remediation_plan(domain, findings):
+    """Combine in-scope failure snippets into staging examples and verification commands."""
+    snippets = []
+    certificate_actions = {}
+    notes = {}
+    for finding in findings:
+        rule_id = finding["rule_id"]
+        if (finding["status"] != "fail" or rule_id in OUT_OF_SCOPE_RULES or finding.get("out_of_scope")
+                or (finding.get("rule_source") or {}).get("out_of_scope")):
+            continue
+        snippet = snippet_for(rule_id)
+        if snippet is None:
+            continue
+        snippets.append(snippet)
+        if snippet["note"]:
+            destination = certificate_actions if rule_id in _CERTIFICATE_ACTION_RULES else notes
+            destination[snippet["note"]] = None
+
+    commands = []
+    try:
+        host = normalize_domain(domain) if domain else None
+    except ValueError:
+        host = None
+    if host:
+        commands = [
+            "nginx -t",
+            "apachectl configtest",
+            f"openssl s_client -connect {shlex.quote(f'{host}:443')} -servername {shlex.quote(host)}",
+            f"curl -sI {shlex.quote(f'https://{host}')}",
+        ]
+    return {
+        "nginx": _merge_config(snippets, "nginx", "ssl_conf_command Options", ";"),
+        "apache": _merge_config(snippets, "apache", "SSLOpenSSLConfCmd Options"),
+        "certificate_actions": list(certificate_actions),
+        "notes": list(notes),
+        "commands": commands,
+    }

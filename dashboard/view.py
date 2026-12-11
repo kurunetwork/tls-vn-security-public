@@ -17,6 +17,7 @@ from dashboard.labels import (
     EVIDENCE_REASONS,
     EVALUATION_DIFF_LABELS,
     FINDING_STATUS_LABELS,
+    FINDING_STATUS_MEANINGS,
     MODE_LABELS,
     OUT_OF_SCOPE,
     OUT_OF_SCOPE_LABEL,
@@ -142,6 +143,18 @@ def _format_tls_version(value):
     return _TLS_VERSION_DISPLAY.get(value, str(value))
 
 
+def version_transition_rows(matrix):
+    """Format a sparse matrix with Baseline rows and Live columns."""
+    destinations = sorted({version for counts in matrix.values() for version in counts})
+    return [
+        {"Baseline": _format_tls_version(version), **{
+            f"Live · {_format_tls_version(destination)}": counts.get(destination, 0)
+            for destination in destinations
+        }}
+        for version, counts in sorted(matrix.items())
+    ]
+
+
 def format_probe(probe):
     """Format an evidence probe object in Vietnamese, or return None when absent."""
     if not isinstance(probe, dict) or not probe:
@@ -223,9 +236,9 @@ def standard_key(finding):
         return pack.split("@", 1)[0]
     document = (source.get("document") or "").upper()
     rule_id = finding["rule_id"].lower()
-    if document.startswith("BSI TR-02102-2") or rule_id.startswith("bsi."):
+    if document.startswith("BSI TR-02102-2") or rule_id.startswith(("bsi.", "bsi-")):
         return "bsi-2026"
-    if document.startswith("NIST SP 800-52") or rule_id.startswith("nist."):
+    if document.startswith("NIST SP 800-52") or rule_id.startswith(("nist.", "nist-")):
         return "nist-2019"
     return "project"
 
@@ -439,6 +452,38 @@ def _certificate_names(value):
     except ValueError:
         return {}
     return {attribute.oid: attribute.value for attribute in reversed(list(name))}
+
+
+def contextual_notes(findings, normalized):
+    """Explain observed results without changing their status or score."""
+    notes = []
+    ocsp_rule = "NIST-CERT-AIA-OCSP"
+    failing = [finding for finding in findings if finding["status"] == "fail" and not is_out_of_scope(finding)]
+    if any(finding["rule_id"] == ocsp_rule for finding in failing):
+        issuer = _certificate_names(((normalized or {}).get("certificate") or {}).get("issuer"))
+        issuer_names = {
+            issuer.get(oid, "").strip().casefold().replace("’", "'")
+            for oid in (NameOID.ORGANIZATION_NAME, NameOID.COMMON_NAME)
+        }
+        ca = None
+        if "let's encrypt" in issuer_names:
+            ca = "Let's Encrypt"
+        elif issuer_names & {"google trust services", "google trust services llc"} or any(
+            name.startswith("gts ca ") for name in issuer_names
+        ):
+            ca = "Google Trust Services"
+        if ca:
+            other_failures = any(
+                finding["rule_id"] != ocsp_rule and standard_key(finding) == "nist-2019"
+                and priority_label(finding) == "Bắt buộc"
+                for finding in failing
+            )
+            status = ("Còn quy tắc bắt buộc khác của NIST không đạt." if other_failures
+                      else "Đây là quy tắc bắt buộc duy nhất của NIST không đạt trong lượt đánh giá này.")
+            notes.append(f"{ca} đã bỏ OCSP và chuyển sang danh sách thu hồi chứng chỉ (CRL). {status}")
+    if any(finding["status"] == "not_listed" for finding in findings):
+        notes.append(FINDING_STATUS_MEANINGS["not_listed"])
+    return notes
 
 
 def certificate_summary(normalized, observed_at):
@@ -740,6 +785,31 @@ def filter_glossary(entries, query=""):
     return [
         entry for entry in entries
         if any(needle in _fold_search(value) for value in entry.values())
+    ]
+
+
+def rule_catalog_row(rule):
+    standard = rule.get("standard")
+    level = rule.get("requirement_level")
+    return {
+        "Mã quy tắc": rule["id"],
+        "Tên quy tắc": RULE_LABELS.get(rule["id"], rule["id"]),
+        "Tiêu chuẩn": STANDARD_LABELS.get(standard, standard or MISSING_SHORT),
+        "Mục / trang": source_reference(rule) or MISSING_SHORT,
+        "Mức yêu cầu": LEVEL_LABELS.get(level, level or MISSING_SHORT),
+        "Nhóm rủi ro": rule.get("risk_group") or MISSING_SHORT,
+        "Trọng số": rule.get("risk_weight"),
+        "Ngoài phạm vi": format_value(bool(rule.get("out_of_scope"))),
+    }
+
+
+def filter_rule_catalog(rules, standard=None, query=""):
+    """Filter catalog entries by standard and displayed text."""
+    needle = _fold_search((query or "").strip())
+    return [
+        rule for rule in rules
+        if (standard is None or rule.get("standard") == standard)
+        and (not needle or any(needle in _fold_search(value) for value in rule_catalog_row(rule).values()))
     ]
 
 

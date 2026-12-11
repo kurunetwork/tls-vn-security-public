@@ -13,7 +13,7 @@ from backend.database import make_engine, make_session_factory
 from backend.import_legacy import import_files
 from backend.models import JobEvent, ScanJob, now
 from backend.worker import event, process_one, reap_expired
-from rules.engine import OUT_OF_SCOPE_RULES, RULESET_VERSION, evaluate, hsts_status, observation
+from rules.engine import OUT_OF_SCOPE_RULES, RULESET_VERSION, evaluate, hsts_status, observation, rule_catalog
 from scanner import demo, native
 
 
@@ -35,7 +35,9 @@ def test_full_demo_job_reports(client, database_url):
     evaluation = results[0]["evaluations"][0]
     assert evaluation["risk_score"] == 45  # NIST OCSP (20), BSI TLS 1.0 (10), project HSTS (15)
     assert evaluation["coverage"]["full_compliance"] == "not_assessed"
-    assert len(evaluation["findings"]) == 55  # 28 NIST + 24 BSI + 3 project rules
+    assert {finding["rule_id"] for finding in evaluation["findings"]} == {
+        *(rule["id"] for rule in rule_catalog()), "project.certificate_trust", "project.alpn_observed"
+    }
     assert set(evaluation["coverage"]["standards"]) == {"nist-2019", "bsi-2026"}
     assert [event["status"] for event in client.get(path + "/events").json()] == ["queued", "running", "completed"]
     assert [event["revision"] for event in client.get(path + "/events").json()] == [1, 2, 3]

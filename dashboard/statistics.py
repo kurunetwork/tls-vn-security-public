@@ -2,7 +2,7 @@ import altair as alt
 import streamlit as st
 
 from dashboard.labels import RULE_LABELS, STANDARD_LABELS, SUFFIX_INDICATOR_LABELS, SUMMARY_STATUS_LABELS
-from dashboard.view import MISSING, baseline_date_text, format_int, format_risk_score, mode_label
+from dashboard.view import MISSING, baseline_date_text, format_int, format_risk_score, mode_label, version_transition_rows
 
 
 STAT_MODES = ("live", "baseline")
@@ -134,3 +134,13 @@ def show_statistics(api):
         ])
         st.caption("Hai bộ dữ liệu khác nhau về tập tên miền, thời điểm và công cụ đo. "
                    "Chênh lệch chỉ mang tính tham khảo.")
+
+    transition = next((dataset["version_transition"] for dataset in datasets.values()
+                       if dataset is not None and "version_transition" in dataset), None)
+    if transition is not None:
+        st.subheader("Baseline → Live")
+        st.caption(f'{format_int(transition["pairs"])} cặp bản đo cùng tên miền có phiên bản TLS ở cả hai bộ dữ liệu.')
+        rows = version_transition_rows(transition["matrix"])
+        if rows:
+            st.table(rows)
+        st.caption("Hai bộ dữ liệu khác công cụ và thời điểm đo. Kết quả chỉ là tham khảo.")

@@ -40,3 +40,24 @@ Số liệu Lead kiểm trên CSDL thật trước khi chốt: 6.602 tên miền
 - **F9 kiểm chứng báo cáo JSON ngoại tuyến, F10 ma trận chuyển phiên bản TLS:** có giá trị nhưng xếp sau. F10 cần đếm trước số cặp đo được ở cả hai tập.
 - **F11 thêm quy tắc NIST hỗ trợ TLS 1.2:** hoãn. Đổi bộ quy tắc buộc phải chấm lại 21.365 kết quả và làm lệch con số 55 quy tắc đã chốt trong tài liệu.
 - **F12 danh sách tên miền được phép quét live:** hoãn. Cần người vận hành xác định phạm vi; README đã có mục "Sử dụng đúng mục đích".
+
+## 11/12/2026: cách viết báo cáo thuyết minh
+
+- **Loại báo cáo, định dạng, khổ trình bày** (người dùng quyết định): thuyết minh đồ án đầy đủ theo quy định Khoa; viết trên Markdown theo chương rồi dựng `.docx`; chưa có mẫu Khoa nên dùng khổ mặc định, có mẫu thì thay.
+- **Phân vai rà chéo:** Claude là người cầm bút duy nhất; Gemini chỉ rà văn, Codex chỉ tranh luận nội dung và chỉ phần còn thiếu, cả hai chạy read-only; subagent nội bộ dò số liệu (ghi "tự review"). Văn humanize sau khi nội dung đã chốt để không làm rơi số liệu.
+- Chi tiết và lý do từng lựa chọn (L1–L14): [docs/bao-cao/spec.md](bao-cao/spec.md).
+
+## 11/12/2026 (bổ sung): làm nốt các mục đã hoãn (#16 đến #22)
+
+Thay cho phần "Không làm hoặc hoãn" ở mục trước. Người dùng yêu cầu thêm luôn các đề xuất mà không cần hỏi lại, nên các mục trước đó hoãn giờ được làm. Hai lượt Codex chạy song song trên hai tập file tách biệt (lõi và giao diện), Lead gộp, sửa chỗ nối và chạy test (519 đạt).
+
+- **#16 Quy tắc NIST hỗ trợ TLS 1.2 (F11) và mốc TLS 1.3 từ 01/01/2024 (L8).** Trước khi làm đã đo trên dữ liệu live: chỉ 20 tên miền không hỗ trợ TLS 1.2, 19 tên miền thiếu dữ liệu. Bộ quy tắc NIST lên 1.2.0-draft, và toàn bộ dữ liệu được chấm lại bằng `backend.reevaluate`. Bản chấm cũ vẫn được giữ, dashboard mặc định hiện bản mới nhất. Lượt đo trước 2024 sẽ nhận `not_applicable` cho quy tắc TLS 1.3; dữ liệu hiện có không có lượt nào như vậy.
+- **#17 Job thiếu chế độ quét bị từ chối (L6); thông báo cổng (L4).** Hàng chờ rỗng nên không job thật nào bị ảnh hưởng. Codex đã đổi sang chặn mọi cổng trong URL, kể cả :443; Lead khôi phục để vẫn nhận :80 và :443 như trước, vì người dùng hay dán URL đầy đủ. Chỉ câu thông báo cho cổng khác được viết lại.
+- **#18 Danh mục quy tắc (F8):** API `GET /api/v1/rules` và tab "Bộ quy tắc" trên trang Thuật ngữ. Số quy tắc được đếm động, thay cho số 55 viết cứng.
+- **#19 Kiểm chứng báo cáo ngoại tuyến (F9):** `python -m engine.verify_report report.json` chấm lại từ dữ liệu trong báo cáo. Mã thoát 0 là khớp, 1 là lệch, 2 là khác bộ quy tắc. Hội đồng có thể tự tái lập kết luận mà không cần CSDL.
+- **#20 Ma trận chuyển phiên bản TLS baseline → live (F10):** chỉ đếm những tên miền có phiên bản đo được ở cả hai tập, kèm ghi chú rằng hai tập khác công cụ và thời điểm đo.
+- **#21 Cấu hình sửa gộp (F4) và ghi chú ngữ cảnh (F7).** Không thêm ghi chú pháp lý dựa trên đuôi .gov.vn, theo phản biện của Codex: chỉ dựa vào đuôi tên miền thì chưa đủ căn cứ để biết thông tư nào áp dụng. Cấu hình gộp chỉ là gợi ý, phải kiểm trên staging.
+- **#22 Giới hạn đo Heartbeat/RPK với TLS 1.3 (L10):** không phải lỗi chấm, nay đã ghi lý do vào `standards/ADAPTER_EVIDENCE.md`.
+- **Phát hiện thêm khi gộp:** `AppTest` của Streamlit thay `sys.modules["__main__"]`, làm hỏng các tiến trình worker con trong test benchmark khi chạy sau test giao diện. Đã sửa một lần trong `tests/conftest.py`.
+- **Vẫn hoãn F12** (danh sách tên miền được phép quét live), vì cần người vận hành xác định phạm vi được phép.
+- **Cần người dùng cập nhật:** báo cáo đồ án (`docs/bao-cao/`, `docs/CHU-DE.md`, `docs/PHAN-BIEN.md`) vẫn ghi "55 quy tắc" cùng số liệu chấm theo bộ quy tắc cũ. Lead không tự sửa văn bản báo cáo; số liệu mới lấy từ trang Thống kê sau khi chấm lại.
