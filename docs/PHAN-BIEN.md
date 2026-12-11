@@ -4,10 +4,10 @@ Tài liệu ôn tập để bảo vệ đồ án. Không cần học thuộc t�
 năm nguyên tắc, cách hệ thống ra kết luận, và các giới hạn. Khi gặp câu hỏi chi tiết, trả lời
 bằng quy trình và chỉ vào bằng chứng trên giao diện.
 
-Số liệu trong tài liệu lấy từ bộ quy tắc `standards/nist-2019.json` (28 quy tắc) và
+Số liệu trong tài liệu lấy từ bộ quy tắc `standards/nist-2019.json` (29 quy tắc) và
 `standards/bsi-2026.json` (24 quy tắc), phiên bản `1.1.0-draft`, cùng 3 quy tắc bổ sung
-(`RULESET_VERSION = "nist-2019@1.1.0-draft+bsi-2026@1.1.0-draft+project-9"`).
-Giao diện trình bày 55 quy tắc theo 8 chủ đề. Mỗi chủ đề có một mục riêng trong tài liệu
+(`RULESET_VERSION = "nist-2019@1.2.0-draft+bsi-2026@1.1.0-draft+project-9"`).
+Giao diện trình bày 56 quy tắc theo 8 chủ đề. Mỗi chủ đề có một mục riêng trong tài liệu
 [Tám chủ đề đánh giá TLS](CHU-DE.md).
 
 ## 1. Hệ thống làm gì, trong một đoạn

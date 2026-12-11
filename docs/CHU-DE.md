@@ -1,6 +1,6 @@
 # Tám chủ đề đánh giá TLS
 
-Đồ án trình bày 55 quy tắc theo 8 chủ đề để dễ đọc kết quả và ôn tập. Bộ đánh giá vẫn xét từng quy tắc. Điểm rủi ro lấy từ các quy tắc không đạt và chỉ phạt một lần cho mỗi nhóm yêu cầu cùng mã.
+Đồ án trình bày 56 quy tắc theo 8 chủ đề để dễ đọc kết quả và ôn tập. Bộ đánh giá vẫn xét từng quy tắc. Điểm rủi ro lấy từ các quy tắc không đạt và chỉ phạt một lần cho mỗi nhóm yêu cầu cùng mã.
 
 **Ngoài phạm vi đo** là nhãn cho những quy tắc cần thông tin quản trị hoặc bối cảnh vận hành mà lần quét từ bên ngoài không quan sát được. Khi thiếu bằng chứng, kết quả là **Chưa đủ dữ liệu**, không tính là không đạt. Mọi phép đo phụ trong một lượt quét đều dùng lại IP của lần bắt tay đầu (chỉ tra DNS một lần mỗi lượt quét) với SNI/Host là tên miền.
 
@@ -16,6 +16,7 @@ Phiên bản TLS quy định cách trình duyệt và máy chủ thiết lập k
 
 | Mã quy tắc | Tên tiếng Việt | Chuẩn | Mức | Mục/trang nguồn |
 |---|---|---|---|---|
+| `NIST-TLS12-SUPPORTED` | Hỗ trợ TLS 1.2 | NIST | Bắt buộc | 3.1, tr. 8 |
 | `NIST-TLS13-SUPPORTED` | Hỗ trợ TLS 1.3 | NIST | Bắt buộc | 3.1, tr. 8 |
 | `NIST-GOVONLY-NO-TLS10` | Từ chối TLS 1.0 trên máy chủ chỉ phục vụ chính phủ | NIST | Bắt buộc | 3.1, tr. 8 |
 | `NIST-GOVONLY-NO-TLS11` | Từ chối TLS 1.1 trên máy chủ chỉ phục vụ chính phủ | NIST | Khuyến nghị | 3.1, tr. 8 |

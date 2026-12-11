@@ -251,3 +251,26 @@ def test_jobs_carry_domain_name_and_newest_first(client):
     assert [job["id"] for job in listed[:2]] == [two["id"], one["id"]]
     assert listed[0]["domain_name"] == "b-second.vn"
     assert client.get("/api/v1/scan-jobs").json()[0]["id"] == one["id"]
+
+
+def test_live_allowlist_matches_domain_and_subdomains():
+    from backend.config import live_allowed
+    assert live_allowed("any.vn", "")
+    assert live_allowed("Www.Example.VN.", " example.vn , other.vn")
+    assert not live_allowed("badexample.vn", "example.vn")
+
+
+def test_live_allowlist_blocks_creation_and_rechecks_in_worker(database_url):
+    settings = Settings(database_url=database_url, scan_mode="live", live_allowed_domains="example.vn")
+    with TestClient(create_app(settings)) as client:
+        outside = domain(client, "outside.vn")["id"]
+        assert client.post("/api/v1/scan-jobs", json={"domain_id": outside}).status_code == 403
+        queued = job(client)  # example.vn is allowed when the job is created
+
+        def unexpected_scan(*args):
+            pytest.fail("Worker must not scan a host outside the live allowlist")
+
+        # The worker's own list no longer includes the host, so it refuses at scan time.
+        assert process_one(client.app.state.sessions, "live", unexpected_scan, allowed="other.vn")
+        failed = client.get(f"/api/v1/scan-jobs/{queued['id']}").json()
+        assert failed["status"] == "failed" and failed["error"]["code"] == "live_not_allowed"

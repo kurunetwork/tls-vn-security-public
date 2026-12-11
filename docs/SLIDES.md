@@ -79,10 +79,10 @@ Tài liệu chuẩn bị cho buổi bảo vệ đồ án chuyên ngành **TLS VN
 
 ---
 
-### Slide 6: 55 quy tắc trong 8 chủ đề & mục "Ngoài phạm vi đo"
-- **Tiêu đề:** Tổ chức 55 quy tắc thành 8 chủ đề dễ đọc & 3 quy tắc ngoài phạm vi
+### Slide 6: 56 quy tắc trong 8 chủ đề & mục "Ngoài phạm vi đo"
+- **Tiêu đề:** Tổ chức 56 quy tắc thành 8 chủ đề dễ đọc & 3 quy tắc ngoài phạm vi
 - **Nội dung trên slide:**
-  - Tổng **55 quy tắc**: 28 quy tắc NIST SP 800-52r2 + 24 quy tắc BSI TR-02102-2 + 3 quy tắc đồ án/RFC 6797 (phiên bản bộ quy tắc `1.1.0-draft`).
+  - Tổng **56 quy tắc**: 29 quy tắc NIST SP 800-52r2 + 24 quy tắc BSI TR-02102-2 + 3 quy tắc đồ án/RFC 6797 (NIST `1.2.0-draft`, BSI `1.1.0-draft`).
   - Gom thành **8 chủ đề** trên giao diện để người vận hành dễ theo dõi theo nhóm lỗi (bộ đánh giá vẫn chấm từng quy tắc độc lập).
   - Mỗi quy tắc gắn nguồn tới **mục và trang** trong tài liệu gốc của NIST/BSI.
   - Tách riêng **3 quy tắc Ngoài phạm vi đo** (`BSI-STATIC-FALLBACK`, `NIST-GOVONLY-NO-TLS10`, `NIST-GOVONLY-NO-TLS11` — cần thông tin quản trị ngoài lượt quét); 3 quy tắc 0-RTT/PSK khi nối lại phiên TLS 1.3 đã được đo trực tiếp, nên **Độ đầy đủ** tính trên **52 quy tắc**.
@@ -191,7 +191,7 @@ Tài liệu chuẩn bị cho buổi bảo vệ đồ án chuyên ngành **TLS VN
 ### Slide 13: Kết luận & Đóng góp chính
 - **Tiêu đề:** Tổng kết đóng góp của đồ án
 - **Nội dung trên slide:**
-  - **Bộ quy tắc truy vết rõ nguồn:** 55 quy tắc từ NIST SP 800-52r2, BSI TR-02102-2 và chính sách đồ án, trích dẫn tới từng mục và trang.
+  - **Bộ quy tắc truy vết rõ nguồn:** 56 quy tắc từ NIST SP 800-52r2, BSI TR-02102-2 và chính sách đồ án, trích dẫn tới từng mục và trang.
   - **Đánh giá trung thực theo bằng chứng:** tách rõ `Chưa đủ dữ liệu` khỏi `Không đạt`, phân biệt `Ngoài danh mục` và `Ngoài phạm vi đo`.
   - **Máy quét 4 lớp & kiến trúc sẵn sàng mở rộng:** tự chủ công nghệ (không vướng giấy phép AGPL), tách API/Worker/PostgreSQL, đóng gói Docker Compose.
   - **Giao diện & báo cáo tiếng Việt:** tổ chức theo 8 chủ đề trực quan, kèm khuyến nghị khắc phục và mẫu cấu hình tham khảo Nginx/Apache.
@@ -271,7 +271,7 @@ Tài liệu chuẩn bị cho buổi bảo vệ đồ án chuyên ngành **TLS VN
   - Bấm **`Tải HTML`**, mở tệp `.html` vừa tải trong tab mới của trình duyệt.
   - Cuộn lướt các phần trong báo cáo HTML: thông tin điểm đo, thẻ KPI (gồm **`Mức rủi ro`**) & chuẩn NIST/BSI, mục **`Cần xử lý`** (kèm đoạn cấu hình Nginx/Apache hoặc lưu ý cấp lại chứng chỉ cho từng quy tắc), **`Kết quả theo chủ đề`**, **`Phụ lục`**, và hai mục cuối **`Giới hạn`** và **`Phương pháp`**.
 - **Lời dẫn:**
-  > *"Cuối trang có phần xuất báo cáo ở ba định dạng JSON, HTML và CSV (tệp CSV cũng kèm hai cột cấu hình gợi ý `nginx`, `apache`), cùng tệp mẫu cấu hình tham khảo cho Nginx và Apache để người quản trị đối chiếu. Đây là báo cáo HTML hoàn chỉnh vừa tải về: đầy đủ phần tóm tắt kèm Mức rủi ro, các mục cần xử lý với bằng chứng và đoạn cấu hình sửa cụ thể, bảng phụ lục toàn bộ 55 quy tắc và mục Giới hạn ở cuối trang. Nếu cần nộp hồ sơ, người dùng chỉ cần bấm Ctrl+P trên trình duyệt để lưu thành PDF. Phần demo của em xin kết thúc tại đây ạ."*
+  > *"Cuối trang có phần xuất báo cáo ở ba định dạng JSON, HTML và CSV (tệp CSV cũng kèm hai cột cấu hình gợi ý `nginx`, `apache`), cùng tệp mẫu cấu hình tham khảo cho Nginx và Apache để người quản trị đối chiếu. Đây là báo cáo HTML hoàn chỉnh vừa tải về: đầy đủ phần tóm tắt kèm Mức rủi ro, các mục cần xử lý với bằng chứng và đoạn cấu hình sửa cụ thể, bảng phụ lục toàn bộ 56 quy tắc và mục Giới hạn ở cuối trang. Nếu cần nộp hồ sơ, người dùng chỉ cần bấm Ctrl+P trên trình duyệt để lưu thành PDF. Phần demo của em xin kết thúc tại đây ạ."*
 
 ---
 

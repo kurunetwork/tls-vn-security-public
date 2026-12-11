@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm.exc import StaleDataError
 
-from backend.config import Settings
+from backend.config import Settings, live_allowed
 from backend.database import make_engine, make_session_factory
 from backend.models import Domain, Evaluation, Finding, JobEvent, ScanJob, ScanResult, now
 from rules.engine import evaluate
@@ -51,7 +51,7 @@ def reap_expired(sessions, lease):
                 db.rollback()
 
 
-def process_one(sessions, mode="demo", scanner=run_scan, *, on_claim_lost=None):
+def process_one(sessions, mode="demo", scanner=run_scan, *, on_claim_lost=None, allowed=""):
     with sessions() as db:
         job = db.scalar(select(ScanJob).where(ScanJob.status == "queued").order_by(ScanJob.created_at, ScanJob.id).limit(1))
         if job is None:
@@ -59,8 +59,15 @@ def process_one(sessions, mode="demo", scanner=run_scan, *, on_claim_lost=None):
         config = dict(job.config)
         mode_missing = "scan_mode" not in config
         queued_mode = config.pop("scan_mode", None)
-        mode_invalid = mode_missing or queued_mode != mode
-        if mode_invalid:
+        host = db.get(Domain, job.domain_id).name
+        # Re-check at scan time: the allowlist may have changed while the job waited.
+        blocked = mode == "live" and not live_allowed(host, allowed)
+        mode_invalid = mode_missing or queued_mode != mode or blocked
+        if blocked and not mode_missing and queued_mode == mode:
+            job.status, job.finished_at = "failed", now()
+            job.error = {"code": "live_not_allowed",
+                         "message": "Tên miền nằm ngoài danh sách được phép quét live (LIVE_ALLOWED_DOMAINS)"}
+        elif mode_invalid:
             job.status, job.finished_at = "failed", now()
             if mode_missing:
                 job.error = {"code": "scan_mode_missing",
@@ -69,7 +76,6 @@ def process_one(sessions, mode="demo", scanner=run_scan, *, on_claim_lost=None):
                 job.error = {"code": "scan_mode_mismatch",
                              "message": f"Job tạo ở chế độ {queued_mode}, worker đang chạy {mode}. Hãy tạo lại job."}
         else:
-            host = db.get(Domain, job.domain_id).name
             job.status, job.started_at = "running", now()
         try:
             event(db, job)
@@ -140,7 +146,7 @@ def main():
         while not stop.is_set():
             try:
                 reap_expired(sessions, settings.job_lease_seconds)
-                if not process_one(sessions, settings.scan_mode):
+                if not process_one(sessions, settings.scan_mode, allowed=settings.live_allowed_domains):
                     stop.wait(settings.worker_poll_seconds)
             except Exception:
                 log.exception("Worker cycle failed")

@@ -5,6 +5,7 @@ x-app: &app
   environment: &environment
     DATABASE_URL: postgresql+psycopg://tls:${POSTGRES_PASSWORD:-tls-local-demo}@db:5432/tls_vn
     SCAN_MODE: ${SCAN_MODE:-demo}
+    LIVE_ALLOWED_DOMAINS: ${LIVE_ALLOWED_DOMAINS:-}
   init: true
 
 services:

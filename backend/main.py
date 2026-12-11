@@ -13,7 +13,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, load_only
 from sqlalchemy.orm.exc import StaleDataError
 
-from backend.config import Settings
+from backend.config import Settings, live_allowed
 from backend.database import make_engine, make_session_factory
 from backend.models import Domain, JobEvent, ScanJob, ScanResult, Evaluation, Finding, now
 from backend.results import job_report, result_payload
@@ -223,8 +223,11 @@ def create_app(settings: Settings | None = None):
             db.execute(text("SELECT pg_advisory_xact_lock(86720, 1)"))
         elif dialect == "sqlite":
             db.execute(text("BEGIN IMMEDIATE"))
-        if db.get(Domain, str(body.domain_id)) is None:
+        domain = db.get(Domain, str(body.domain_id))
+        if domain is None:
             raise HTTPException(404, "Không tìm thấy tên miền")
+        if settings.scan_mode == "live" and not live_allowed(domain.name, settings.live_allowed_domains):
+            raise HTTPException(403, "Tên miền nằm ngoài danh sách được phép quét live (LIVE_ALLOWED_DOMAINS)")
         queued = db.scalar(select(func.count()).select_from(ScanJob).where(ScanJob.status == "queued"))
         if queued >= settings.max_queued_jobs:
             raise HTTPException(429, "Hàng chờ quét đã đầy. Vui lòng thử lại sau.")
