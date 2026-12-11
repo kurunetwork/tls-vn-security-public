@@ -17,7 +17,7 @@ Hệ thống được tổ chức theo kiến trúc tách lớp (Thu thập — 
 | 1 | **Domain Management** (Quản lý tên miền) | `backend/schemas.py` (`host_from_url`, `normalize_domain`, `DomainCreate`, `DomainImport`), `backend/models.py` (`Domain`), `backend/main.py` | `POST /api/v1/domains`, `POST /api/v1/domains/import`, `GET /api/v1/domains`, `GET /api/v1/domains/{domain_id}` | Tách tên miền từ URL `http(s)`, chuẩn hóa IDNA/UTS-46, loại bỏ IP/localhost/cổng khác 80·443, chống trùng lặp theo `domains.name` và phân trang danh sách. |
 | 2 | **TLS/HTTPS Scanner** (Lõi quét TLS/HTTPS) | `backend/worker.py` (`process_one`, `run_scan`, `reap_expired`), `scanner/cli.py`, `scanner/native.py`, `scanner/cert_fields.py`, `scanner/openssl_probe.py`, `scanner/hello_probe.py`, `scanner/demo.py` | `POST /api/v1/scan-jobs`, `GET /api/v1/scan-jobs`, `GET /api/v1/scan-jobs/{job_id}`, `GET /api/v1/scan-jobs/{job_id}/events`, `PATCH /api/v1/scan-jobs/{job_id}/status`, `GET /api/v1/scan-jobs/{job_id}/results` | Worker nhận tác vụ qua hàng đợi DB, gọi tiến trình con `scanner.cli` và lưu `ScanResult` trước khi chạy bộ đánh giá (lỗi đánh giá vẫn giữ được dữ liệu đo thô). Ở chế độ `live`, scanner phân giải DNS đúng một lần có timeout, chặn IP nội bộ (chống SSRF), ghim IP public của lần bắt tay đầu (ưu tiên IPv4) để mọi phép đo phụ dùng lại cùng IP với SNI/Host là tên miền, che giấu giá trị `Set-Cookie`/`Cookie`/`Authorization`/`Proxy-Authorization` trong header HTTP đã lưu, và thực hiện 4 lớp đo: Python `ssl`, `cryptography`, `openssl s_client` (phiên, đàm phán lại và nối lại phiên TLS 1.3), và gói `ClientHello` tự dựng. |
 | 3 | **Security Rule Engine** (Lõi đánh giá quy tắc) | `rules/engine.py` (`evaluate`, `observation`, `pack_findings`, `hsts_status`, `OUT_OF_SCOPE_RULES`), `standards/evaluate.py` (`load_pack`, `evaluate`), `standards/nist-2019.json`, `standards/bsi-2026.json`, `engine/evaluate_standards.py` (`summarize`) | Chạy nội bộ trong `backend/worker.py` và `backend/import_legacy.py`; kiểm tra phiên bản qua `GET /api/v1/settings` | Bộ đánh giá thuần xác định, không gọi mạng; kiểm tra checksum SHA-256 của PDF chuẩn gốc; đối chiếu dữ liệu `normalized` với 56 quy tắc (28 NIST + 24 BSI + 3 đồ án/RFC 6797) tạo `Evaluation` và `Finding` kèm bằng chứng truy vết. |
-| 4 | **Risk Assessment** (Đánh giá rủi ro & đối chiếu) | `rules/engine.py` (`RISK_MODEL_VERSION`, `PACK_WEIGHT`, tính `risk_score` theo `risk_group` và `coverage`), `backend/statistics.py` (`statistics_payload`, `risk_percentile`), `backend/import_legacy.py`, `backend/main.py` | `GET /api/v1/summary`, `GET /api/v1/statistics`, `GET /api/v1/statistics/percentile`, `GET /api/v1/assessments`; CLI `python -m backend.import_legacy` | Tính điểm phạt quan sát theo mô hình `project-weighted-v6` (chống phạt trùng theo mã nhóm yêu cầu, không có trần 100, quy đổi thành 6 mức rủi ro), tính tỷ lệ `coverage` trên 52 quy tắc trong phạm vi, thống kê tổng hợp theo đánh giá mới nhất của từng tên miền, tính phân vị rủi ro so với tập baseline (kèm lưu ý baseline chỉ đo một phần quy tắc), nhập dữ liệu lịch sử `mode="baseline"` từ `tls-vn-assessment` và cho phép lọc/truy vấn danh sách đánh giá. |
+| 4 | **Risk Assessment** (Đánh giá rủi ro & đối chiếu) | `rules/engine.py` (`RISK_MODEL_VERSION`, `PACK_WEIGHT`, tính `risk_score` theo `risk_group` và `coverage`), `backend/statistics.py` (`statistics_payload`, `risk_percentile`), `backend/import_legacy.py`, `backend/main.py` | `GET /api/v1/summary`, `GET /api/v1/statistics`, `GET /api/v1/statistics/percentile`, `GET /api/v1/assessments`; CLI `python -m backend.import_legacy` | Tính điểm phạt quan sát theo mô hình `project-weighted-v6` (chống phạt trùng theo mã nhóm yêu cầu, không có trần 100, quy đổi thành 6 mức rủi ro), tính tỷ lệ `coverage` trên 53 quy tắc trong phạm vi, thống kê tổng hợp theo đánh giá mới nhất của từng tên miền, tính phân vị rủi ro so với tập baseline (kèm lưu ý baseline chỉ đo một phần quy tắc), nhập dữ liệu lịch sử `mode="baseline"` từ `tls-vn-assessment` và cho phép lọc/truy vấn danh sách đánh giá. |
 | 5 | **Web Dashboard** (Giao diện trực quan) | `dashboard/app.py`, `dashboard/statistics.py`, `dashboard/view.py`, `dashboard/labels.py`, `.streamlit/config.toml` | Giao tiếp REST tới `API_URL` (`http://api:8000` trong Docker / `http://127.0.0.1:8000` cục bộ) | Giao diện Streamlit tiếng Việt gồm **5 trang** có biểu tượng điều hướng (`Tổng quan`, `Quét tên miền`, `Thống kê`, `Kết quả & báo cáo`, `Thuật ngữ` — 33 thuật ngữ, tìm kiếm có/không dấu); banner hero chỉ hiển thị ở `Tổng quan`; dùng nhãn chế độ `LIVE (đo trực tiếp)`, `DEMO (dữ liệu mô phỏng)`, `Baseline (dữ liệu lịch sử)`; KPI `Đang xử lý`; theo dõi tiến độ tự động mỗi 5 giây; hiển thị biểu đồ Altair, bảng `Live vs Baseline 05/04/2026`, 4 KPI + `Mức rủi ro` kèm chú giải thang đo, phân vị so với baseline, 2 thẻ NIST/BSI (`TRANSITIONAL` màu hổ phách), khối `Cần xử lý trước` + `Xem cách sửa cho quy tắc`, 8 chủ đề và khối `Ngoài phạm vi đo`. |
 | 6 | **Report & Recommendation** (Báo cáo & khuyến nghị) | `backend/results.py` (`job_report`, `result_payload`), `reports/export.py` (`html_report`, `csv_report`, `csv_assessments`, `safe_csv`), `reports/remediation.py` (`RULE_SNIPPETS`, `snippet_for`), `reports/templates/nginx.conf`, `reports/templates/apache.conf`, `dashboard/labels.py` (`RULE_ADVICE`) | `GET /api/v1/scan-jobs/{job_id}/report`, `GET /api/v1/assessments/export`, `GET /api/v1/templates/{server}` | Tạo báo cáo chi tiết một lượt quét (JSON, HTML có `Mức rủi ro` và gợi ý cấu hình từng quy tắc trong `Cần xử lý`, CSV 27 cột có thêm `nginx`/`apache`) và CSV tổng hợp nhiều đánh giá (chống CSV formula injection); cung cấp khuyến nghị khắc phục tiếng Việt, đoạn cấu hình Nginx/Apache hoặc ghi chú cấp lại chứng chỉ cho từng quy tắc (`reports/remediation.py`) và 2 tệp mẫu cấu hình Nginx/Apache. |
 
@@ -159,7 +159,7 @@ flowchart TB
     P2 -->|"Cập nhật running/completed/failed"| D2
 
     D3 -->|"normalized, result_id, finished_at"| P3
-    D5 -->|"52 quy tắc NIST/BSI + checksum"| P3
+    D5 -->|"53 quy tắc NIST/BSI + checksum"| P3
     P3 -->|"risk_score, coverage, findings"| D4
 
     Legacy -->|"Tệp JSON/JSONL + observed_at"| P4
@@ -338,9 +338,9 @@ Trong `rules/engine.py`, **3 quy tắc** không thể kết luận chắc chắn
 Cách xử lý trong `rules/engine.py`:
 - Các quy tắc này luôn được gán `status = "not_applicable"`, `reason = "out_of_scope"`, đồng thời giữ lại `observed_status` trong `evidence` để minh bạch.
 - Chúng **không** được tính vào trạng thái tổng hợp của từng chuẩn (`standards` trong `coverage`), **không** tính vào `coverage` và **không** tính vào `risk_score`.
-- Chỉ số **Độ đầy đủ (`coverage`)** được tính trên **52 quy tắc còn lại** (`55 - 3 = 52`):
+- Chỉ số **Độ đầy đủ (`coverage`)** được tính trên **53 quy tắc còn lại** (`56 - 3 = 53`):
   - `known` = số quy tắc có trạng thái thuộc `{pass, fail, not_applicable, not_listed}`.
-  - `total` = `52`, `unknown` = `52 - known`, `ratio = round(known / 52, 3)`, `out_of_scope = 3`.
+  - `total` = `53`, `unknown` = `53 - known`, `ratio = round(known / 53, 3)`, `out_of_scope = 3`.
   - `full_compliance` luôn mang giá trị `"not_assessed"` để nhấn mạnh hệ thống không chứng nhận tuân thủ đầy đủ.
 
 ### 6.3. Tóm tắt theo chuẩn và Mô hình điểm rủi ro (`project-weighted-v6`)
@@ -409,7 +409,7 @@ sequenceDiagram
 
     WK->>RE: evaluate(normalized, result_id, finished_at)
     RE->>RE: Ánh xạ observation, đối chiếu 56 quy tắc, tách 3 out_of_scope, tính coverage & risk_score
-    RE-->>WK: Trả Evaluation + 55 Findings
+    RE-->>WK: Trả Evaluation + 56 Findings
 
     WK->>DB: Transaction 2: INSERT evaluations, findings; UPDATE job completed/failed (rev=3) + event rev=3
     DB-->>WK: Commit thành công
